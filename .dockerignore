@@ -7,3 +7,10 @@ __pycache__
 docs
 frontend
 database
+
+!database
+database/*
+!database/schema.sql
+BPTA_Lab3
+.quality-worktree
+.venv

@@ -1,5 +1,73 @@
 # БПТА
 
+## ЛР № 3 · Delivery
+
+Рабочие экраны находятся в `frontend/app`, FastAPI и FSRS в `backend`.
+Приложение использует PostgreSQL и внутренний API 0.3.0.
+Для полного запуска нужен образ AI Engineer, которого пока нет в этом репозитории.
+Для локальной проверки без модели используйте отдельный тестовый контур ниже.
+
+1. Создайте `.env` по образцу `.env.example` или дополните существующий файл.
+   Задайте `AGENT_IMAGE` с реализацией OpenAPI, `SERVICE_TOKEN`, `POSTGRES_PASSWORD`,
+   `TRACE_PASSWORD`, `NEXTAUTH_SECRET`, `SALT` разными случайными строками
+   (например, по 32 байта в hex). Для Langfuse задайте ключи проекта
+   `LANGFUSE_PUBLIC_KEY` и `LANGFUSE_SECRET_KEY` с префиксами pk-lf- и sk-lf-.
+   Ключ `AI_API_KEY` нужен для облачного адаптера. Локальный адаптер его не получает.
+2. При первой установке подготовьте веса в том же Compose-проекте.
+
+   ```sh
+   docker compose up -d ollama
+   docker compose exec ollama ollama pull qwen3.5:4b
+   docker compose exec ollama ollama show qwen3.5:4b
+   ```
+
+3. Запустите `docker compose up --build`. Проверьте `docker compose ps`.
+   Откройте http://localhost:8080 и загрузите [конспект](backend/tests/notes.txt)
+   и [вопросы](backend/tests/questions.txt). Выберите генерацию, примите карточки,
+   пройдите очередь и проверьте прогресс. Для облака нужно отдельное согласие в UI.
+   Остановка через `docker compose down` сохраняет тома.
+
+### Проверка интерфейса без реального AI
+
+Отдельный проект для синтетических данных. Команда браузерного теста заменяет
+набор в **тестовой** БД. Нужны Docker Compose, Node.js и Edge. Из корня в PowerShell
+
+```powershell
+npm ci --ignore-scripts
+$env:WEB_PORT=18543
+docker compose --env-file .env.example -f compose.yml -f backend/tests/compose.test.yml up --build -d --wait web fixture
+node backend/tests/browser.cjs
+docker compose --env-file .env.example -f compose.yml -f backend/tests/compose.test.yml down
+Remove-Item Env:WEB_PORT
+```
+
+Не запускайте весь стек с тестовым override. Сервис fixture подменяет только
+локальный HTTP-адаптер для проверки интеграции и не измеряет качество модели.
+
+### База данных и демо
+
+Миграции выполняются автоматически. Повторный запуск вручную через
+`docker compose run --rm app python -m backend.models.db`.
+Перед переносом ЛР № 2 проверьте копию на отдельном проекте. Выгрузка и
+восстановление в **пустую** БД до старта app (укажите имя своего контейнера
+источника через соответствующий Compose-проект)
+
+```sh
+docker compose exec db pg_dump -U bpta -Fc -f /tmp/bpta.dump bpta
+docker compose cp db:/tmp/bpta.dump ../bpta.dump
+docker compose -p bpta-restore up -d --wait db
+docker compose -p bpta-restore cp ../bpta.dump db:/tmp/bpta.dump
+docker compose -p bpta-restore exec db pg_restore -U bpta -d bpta --exit-on-error /tmp/bpta.dump
+docker compose -p bpta-restore run --rm app python -m backend.models.db
+```
+
+Для HTTPS-демо используйте отдельный сервер, DNS, порты 80/443, отдельные
+секреты и тома. В серверном `.env` задайте `APP_MODE=demo`, `DEMO_DOMAIN`
+без схемы, `COMPOSE_FILE=compose.yml:compose.demo.yml` (Linux, Compose ≥2.24.4).
+Подготовьте модель и запустите те же команды через утверждённый процесс деплоя.
+Внешний доступ только через Caddy. Langfuse доступен внутри сети.
+Ограничения, API и результаты приведены в [отчёте Delivery](docs/agent-workflow.md).
+
 [![CI](https://github.com/vstu-sii/bpta-34y8/actions/workflows/ci.yml/badge.svg)](https://github.com/vstu-sii/bpta-34y8/actions/workflows/ci.yml)
 
 
@@ -57,7 +125,7 @@
 - `.github/PULL_REQUEST_TEMPLATE.md` — шаблон описания Pull Request
 - `.github/workflows/ci.yml` — проверки CI
 - `Dockerfile` — сборка контейнера приложения
-- `compose.yml` — стандартная точка входа Docker Compose, подключает dev-конфигурацию
+- `compose.yml` — контур ЛР № 3, сборка через `backend/Dockerfile`
 - `compose.dev.yml` — конфигурация Docker Compose для dev-окружения
 - `.env.example` — пример переменных окружения
 - `.gitignore` — список файлов и каталогов, которые не должны попадать в Git
@@ -68,7 +136,7 @@
 
 Каталоги `src/agent/`, `src/model/`, `tests/` и `config/` пока пустые; Git не сохраняет пустые каталоги.
 
-### Требования
+### Требования к отдельному окружению ЛР № 2
 
 Для запуска dev-окружения необходимо установить:
 
@@ -102,7 +170,7 @@ Copy-Item .env.example .env
 docker compose -f compose.dev.yml up -d --wait
 ```
 
-Также доступен запуск через стандартный `compose.yml`: `docker compose up -d`.
+Для ЛР № 2 используйте только `-f compose.dev.yml`.
 
 Для проверки без изменения существующего `.env`:
 `docker compose --env-file .env.example -f compose.dev.yml up -d --build --wait`.

@@ -1,0 +1,14 @@
+name: bpta-contract-test
+services:
+  app:
+    environment:
+      SERVICE_TOKEN: fixture
+      APP_MODE: local
+  fixture:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command: ["python", "-m", "uvicorn","backend.tests.contract_service:app","--host","0.0.0.0"]
+    networks:
+      ai:
+        aliases: [ai-service-local]

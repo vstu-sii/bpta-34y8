@@ -1,2 +1,133 @@
-include:
-  - compose.dev.yml
+name: bpta-${APP_MODE:-local}
+x-agent: &agent
+  image: ${AGENT_IMAGE:-bpta-agent:lab3}
+  healthcheck:
+    test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready',timeout=4)"]
+    interval: 15s
+    timeout: 6s
+  depends_on:
+    ollama: {condition: service_healthy}
+    langfuse: {condition: service_healthy}
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+x-env: &agent-env
+  SERVICE_TOKEN: ${SERVICE_TOKEN:-}
+  OLLAMA_HOST: http://ollama:11434
+  LOCAL_MODEL: qwen3.5:4b
+  JOB_STORE: /jobs
+  LANGFUSE_HOST: http://langfuse:3000
+  LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+  LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+services:
+  web:
+    image: caddy:2-alpine
+    ports: ["127.0.0.1:${WEB_PORT:-8080}:80"]
+    networks: [frontend]
+    volumes:
+      - ./frontend/app:/srv:ro
+      - ./frontend/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      app: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8081/health"]
+      interval: 10s
+  app:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    networks: [frontend, backend, ai]
+    environment:
+      PGHOST: db
+      PGUSER: bpta
+      PGDATABASE: bpta
+      PGPASSWORD: ${POSTGRES_PASSWORD:-local-dev-change-me}
+      SERVICE_TOKEN: ${SERVICE_TOKEN:-}
+      APP_MODE: ${APP_MODE:-local}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:${WEB_PORT:-8080}}
+      RATE: ${RATE:-90}
+      BUDGET: ${BUDGET:-5000}
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health',timeout=3)"]
+      interval: 5s
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: bpta
+      POSTGRES_DB: bpta
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-dev-change-me}
+    networks: [backend]
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    healthcheck: &pgcheck
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER"]
+      interval: 5s
+  agent:
+    <<: *agent
+    environment:
+      <<: *agent-env
+      MODEL_MODE: cloud
+      CLOUD_MODEL: gemma4:31b
+      AI_API_KEY: ${AI_API_KEY:-}
+    networks:
+      ai: {aliases: [ai-service]}
+      external:
+    volumes: [cloud_jobs:/jobs]
+  agent-local:
+    <<: *agent
+    environment:
+      <<: *agent-env
+      MODEL_MODE: local
+    networks:
+      ai: {aliases: [ai-service-local]}
+    volumes: [local_jobs:/jobs]
+  ollama:
+    image: ollama/ollama:latest
+    volumes: [weights:/root/.ollama]
+    networks: [ai, external]
+    environment:
+      OLLAMA_NO_CLOUD: "1"
+    healthcheck:
+      test: ["CMD", "ollama", "show", "qwen3.5:4b"]
+      interval: 20s
+  trace-db:
+    image: postgres:16-alpine
+    networks: [traces]
+    volumes: [trace_data:/var/lib/postgresql/data]
+    environment:
+      POSTGRES_USER: trace
+      POSTGRES_PASSWORD: ${TRACE_PASSWORD:-}
+    healthcheck: *pgcheck
+  langfuse:
+    image: langfuse/langfuse:2
+    networks: [traces, ai]
+    depends_on:
+      trace-db: {condition: service_healthy}
+    environment:
+      DATABASE_URL: postgresql://trace:${TRACE_PASSWORD:-}@trace-db:5432/trace
+      NEXTAUTH_URL: http://langfuse:3000
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:-}
+      SALT: ${SALT:-}
+      TELEMETRY_ENABLED: "false"
+      LANGFUSE_INIT_ORG_ID: bpta
+      LANGFUSE_INIT_ORG_NAME: BPTA
+      LANGFUSE_INIT_PROJECT_ID: lab3
+      LANGFUSE_INIT_PROJECT_NAME: Lab3
+      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_INIT_PROJECT_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/public/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 15s
+      start_period: 60s
+networks:
+  frontend:
+  external:
+  backend: {internal: true}
+  ai: {internal: true}
+  traces: {internal: true}
+volumes:
+  postgres_data:
+  weights:
+  cloud_jobs:
+  local_jobs:
+  trace_data:
