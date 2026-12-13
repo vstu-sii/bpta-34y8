@@ -56,13 +56,14 @@ def poll(key: str):
 @app.post("/ai/v1/answers/evaluate")
 def evaluate(data: dict, authorization: str = Header()):
     check(authorization, "EvaluateAnswerRequest", data)
+    confident = data["student_answer"] == "dispute-test"
     return {
         "status": "correct",
         "explanation": "Test fixture",
         "matched_points": [],
         "missing_points": [],
         "factual_errors": [],
-        "confidence": 0.4,
-        "requires_self_check": True,
+        "confidence": 0.95 if confident else 0.4,
+        "requires_self_check": not confident,
         "usage": usage,
     }

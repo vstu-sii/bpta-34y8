@@ -5,6 +5,7 @@ import httpx
 import pytest
 from fastapi import HTTPException
 from fastapi.testclient import TestClient
+from psycopg.conninfo import conninfo_to_dict
 
 from backend import agent, main
 from backend.materials import parse
@@ -28,7 +29,10 @@ def test_limits():
 def client(monkeypatch):
     if not os.getenv("TEST_DATABASE_URL"):
         pytest.skip("set TEST_DATABASE_URL to disposable Postgres")
-    monkeypatch.setenv("DATABASE_URL", os.environ["TEST_DATABASE_URL"])
+    url = os.environ["TEST_DATABASE_URL"]
+    if conninfo_to_dict(url).get("dbname") != "bpta_test":
+        pytest.fail("Only a disposable bpta_test database is allowed")
+    monkeypatch.setenv("DATABASE_URL", url)
     monkeypatch.setenv("SERVICE_TOKEN", "test")
     monkeypatch.setattr(main, "DEMO", False)
     monkeypatch.setattr(main, "ORIGIN", "https://testserver")
@@ -37,7 +41,10 @@ def client(monkeypatch):
     return TestClient(main.app, base_url=main.ORIGIN, headers={"Origin": main.ORIGIN})
 
 
-@pytest.mark.parametrize("scenario", ["dispute", "timeout", "ai", "low", "partial"])
+@pytest.mark.parametrize(
+    "scenario",
+    ["dispute", "dispute_feedback", "queue", "timeout", "ai", "low", "partial"],
+)
 def test_cycle(client, monkeypatch, scenario):
     remote = str(uuid.uuid4())
     submissions = []
@@ -76,6 +83,8 @@ def test_cycle(client, monkeypatch, scenario):
                     "completed_chunks": 1,
                     "cards": [c, c, {}, dict(c, source_fragment="absent")]
                     if scenario == "partial" and len(submissions) == 1
+                    else [c, dict(c, question="Q2")]
+                    if scenario == "queue"
                     else [c, c],
                     "chunk_errors": [],
                     "usage": usage,
@@ -140,7 +149,38 @@ def test_cycle(client, monkeypatch, scenario):
                 "select * from generation_job where document_id=%s", (d,)
             ).fetchone(),
         )
-    (c,) = state()["pending"]
+    cards = state()["pending"]
+    if scenario == "queue":
+        assert len(cards) == 2
+        for item in cards:
+            act("accept", card=item["id"])
+        act("start")
+        first = state()["session"]["id"]
+        act("answer", card=first, answer="one")
+        attempt = state()["session"]["attempt"]["id"]
+        act("dispute", card=first, attempt=attempt)
+        act("next", card=first, attempt=attempt)
+        second = state()["session"]["id"]
+        assert first != second and state()["session"]["pos"] == 1
+        with connect() as db:
+            db.execute(
+                "update review_schedule set next_due_at=now() where card_id=%s",
+                (first,),
+            )
+        act("answer", card=second, answer="two")
+        act("next", card=second, attempt=state()["session"]["attempt"]["id"])
+        assert state()["session"] is None
+        assert state()["progress"]["percent"] == 50
+        with connect() as db:
+            db.execute(
+                "update review_schedule set next_due_at=now()-interval '1 hour' where card_id=%s",
+                (second,),
+            )
+        act("start")
+        assert state()["session"]["total"] == 2
+        assert state()["session"]["id"] == first
+        return
+    (c,) = cards
     cid = c["id"]
     if scenario == "partial":
         assert state()["job"]["details"]["rejected"] == 2
@@ -168,9 +208,62 @@ def test_cycle(client, monkeypatch, scenario):
     a = state()["session"]["attempt"]
     assert bool(a["evaluation"]) == (scenario != "timeout")
     args = {"card": cid, "attempt": a["id"]}
-    if scenario == "dispute":
-        act("dispute", **args)
-    if scenario not in ("ai", "partial"):
+    if scenario.startswith("dispute"):
+        key = uuid.uuid4()
+        act("dispute", key, **args)
+        act("dispute", key, **args)
+        act("dispute", status=409, **args)
+        act("next", status=409, grade="correct", **args)
+        pending = state()
+        assert pending["session"]["reference_answer"] == "reference"
+        assert pending["session"]["attempt"]["disputed"]
+        assert not pending["session"]["attempt"]["mandatory"]
+        assert not pending["progress"]["history"]
+        with connect() as db:
+            assert (
+                db.execute(
+                    "select repetitions from review_schedule where card_id=%s", (cid,)
+                ).fetchone()["repetitions"]
+                == 0
+            )
+            assert (
+                db.execute(
+                    "select count(*) n from quality_event where document_id=%s and event_type='grade_disputed'",
+                    (d,),
+                ).fetchone()["n"]
+                == 1
+            )
+        feedback = "knew" if scenario == "dispute_feedback" else None
+        key = uuid.uuid4()
+        act("next", key, feedback=feedback, **args)
+        act("next", key, feedback=feedback, **args)
+        prog = state()["progress"]
+        assert prog["percent"] == 0 and prog["north_star"] is None
+        assert prog["cycles"] == 1 and prog["due"] == 0
+        assert prog["cards"][0]["last"] == "disputed"
+        (row,) = prog["history"]
+        assert row["model_result"] == "correct" and row["result"] == "disputed"
+        assert row["dispute_feedback"] == feedback and row["assessed_by"] == "system"
+        act("start", status=409)
+        with connect() as db:
+            record = db.execute(
+                "select rating,repetitions,state from review join review_schedule using(card_id) where card_id=%s",
+                (cid,),
+            ).fetchone()
+            assert record["rating"] == 1 and record["repetitions"] == 1
+            assert record["state"]["step"] == 0
+            # Move only the test clock boundary, never call FSRS twice for the same attempt.
+            db.execute(
+                "update review_schedule set next_due_at=now() where card_id=%s", (cid,)
+            )
+        act("start")
+        assert state()["session"]["id"] == cid and not state()["session"]["attempt"]
+        act("next", status=409, **args)
+        act("answer", card=cid, answer="new answer")
+        args["attempt"] = state()["session"]["attempt"]["id"]
+        assert args["attempt"] != a["id"]
+    if scenario in ("timeout", "low"):
+        act("dispute", status=409, **args)
         act("next", status=422, **args)
         args["grade"] = "correct"
     key = uuid.uuid4()
@@ -178,15 +271,15 @@ def test_cycle(client, monkeypatch, scenario):
     act("next", key, **args)
     act("generate", key, status=409)
     prog = state()["progress"]
-    assert (
-        prog["north_star"] == 1 and prog["percent"] == 100 and len(prog["history"]) == 1
-    )
+    count = 2 if scenario.startswith("dispute") else 1
+    assert prog["north_star"] == count and prog["percent"] == 100
+    assert len(prog["history"]) == count and prog["cycles"] == count
     with connect() as db:
         assert (
             db.execute(
                 "select repetitions from review_schedule where card_id=%s", (cid,)
             ).fetchone()["repetitions"]
-            == 1
+            == count
         )
 
 

@@ -216,6 +216,7 @@ def upload(
 def state(req: Request, res: Response):
     with context(req, res) as (db, u, d):
         out = {
+            "fixture": os.getenv("BPTA_TEST_RUN"),
             "mode": u["mode"],
             "demo": DEMO,
             "options": OPTIONS if DEMO else [],
@@ -275,11 +276,13 @@ class Command(BaseModel):
     answer: str = Field("", max_length=3000)
     question: str = Field("", max_length=500)
     grade: Literal["correct", "partially_correct", "incorrect"] | None = None
+    feedback: Literal["knew", "unknown"] | None = None
     confirm: bool = False
 
 
 def execute(db, u, d, p, key):
     a = p.action
+    require(a == "next" or (p.feedback is None and p.grade is None), code=422)
     if DEMO:
         require(not p.question or (a == "edit" and p.question == QUESTION), code=403)
         require(

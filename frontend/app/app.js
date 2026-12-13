@@ -82,7 +82,7 @@ function home(s, p, busy) {
   const ready =
     s.session ||
     (p?.due && !m && ["completed", "partial"].includes(s.deck_status));
-  return `<h1>Набор материалов</h1><p>Один набор за раз · ${s.demo ? "Демо на учебных данных" : "Локальное хранилище"}</p>
+  return `<h1>Набор материалов</h1><p>Один набор за раз · ${s.fixture ? "Тестовый HTTP-адаптер без модели" : s.demo ? "Демо на учебных данных" : "Локальное хранилище"}</p>
  <section><h2>${s.document ? "Загруженные материалы" : "Добавьте конспект и вопросы"}</h2>
  ${s.document ? `<p>Конспект · ${esc(s.notes)}<br>Вопросы · ${esc(s.questions)}</p><details><summary>Список вопросов (${s.list.length})</summary><ol>${s.list.map((q) => `<li>${esc(q)}</li>`).join("")}</ol></details>` : ""}
  <form>${s.demo ? "" : `<div class="grid"><label>Конспект до 10 МиБ<input required type="file" name="notes" accept=".txt,.md,.pdf"></label><label>Вопросы по одному на строку<input required type="file" name="questions" accept=".txt"></label></div>`}
@@ -130,13 +130,17 @@ function study(s, p) {
  <small>Эталонный ответ</small>${esc(c.reference_answer)}
  <small>Цитата</small>${esc(c.source_quote)}
  ${
-   a.mandatory
-     ? `<label>Выберите самооценку<select id="grade"><option value="">Не выбрана</option>${Object.entries(
-         grades,
-       )
-         .map(([v, t]) => `<option value="${v}">${t}</option>`)
-         .join("")}</select></label>`
-     : btn("dispute", "Оспорить оценку")
+   a.disputed
+     ? `<p class="warn">Оценка оспорена. Карточка вернётся в следующей доступной сессии. Ответ не засчитан.</p>
+        <label>Как вы оцениваете свой ответ? Только для разбора, на повторение не влияет.
+        <select id="feedback"><option value="">Не указывать</option><option value="knew">Знал</option><option value="unknown">Не знал</option></select></label>`
+     : a.mandatory
+       ? `<label>Выберите самооценку<select id="grade"><option value="">Не выбрана</option>${Object.entries(
+           grades,
+         )
+           .map(([v, t]) => `<option value="${v}">${t}</option>`)
+           .join("")}</select></label>`
+       : btn("dispute", "Оспорить оценку")
  }</aside>${btn("next", "Далее", a.mandatory, true)}`
      : ""
  }
@@ -157,7 +161,17 @@ function progress(s, p) {
      .map((x) => `<li><span>${status(x)}</span>${esc(x.question)}</li>`)
      .join("") || "Нет карточек"
  }</ol></section>
- <section><h2>История</h2>${p.history.map((x) => `<p>${new Date(x.created_at).toLocaleString("ru")} · ${esc(x.question)} · ${grades[x.result]} (${x.assessed_by === "student" ? "самооценка" : "AI"})</p>`).join("") || "Пока нет ответов"}</section>`;
+ <section><h2>История</h2>${
+   p.history
+     .map((x) => {
+       const outcome =
+         x.result === "disputed"
+           ? `Оспорено · назначен повтор (AI предлагал «${grades[x.model_result]}»)`
+           : `${grades[x.result] || "Пропущено"} (${x.assessed_by === "student" ? "самооценка" : "AI"})`;
+       return `<p>${new Date(x.created_at).toLocaleString("ru")} · ${esc(x.question)} · ${outcome}</p>`;
+     })
+     .join("") || "Пока нет ответов"
+ }</section>`;
 }
 function render() {
   const page = location.hash.slice(1) || "home";
@@ -229,7 +243,10 @@ view.onclick = (e) => {
     body.card = c.id;
     body.attempt = c.attempt?.id;
   }
-  if (action === "next") body.grade = document.querySelector("#grade")?.value;
+  if (action === "next") {
+    body.grade = document.querySelector("#grade")?.value;
+    body.feedback = document.querySelector("#feedback")?.value || undefined;
+  }
   refresh(async () => {
     await api("action", body);
     editing = false;

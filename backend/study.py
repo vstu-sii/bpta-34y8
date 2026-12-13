@@ -22,7 +22,7 @@ def snapshot(db, d):
  (select result from review where card_id=c.id order by created_at desc limit 1) as last,
  exists(select from review where card_id=c.id and result='correct') as closed
  from card c join review_schedule on card_id=c.id where document_id=%s and status='accepted'
- order by next_due_at,c.id""",
+ order by (coalesce((select result from review where card_id=c.id order by created_at desc limit 1),'')='disputed') desc,next_due_at,c.id""",
         (d["id"],),
     ).fetchall()
     sessions = db.execute(
@@ -49,7 +49,8 @@ def snapshot(db, d):
         )
     )
     history = db.execute(
-        """select question,result,assessed_by,cycle,r.created_at from review r join card c on c.id=r.card_id where document_id=%s order by r.created_at desc""",
+        """select r.id as attempt,question,result,assessed_by,cycle,r.created_at,disputed,model_result,dispute_feedback
+        from review r join card c on c.id=r.card_id where document_id=%s order by r.created_at desc""",
         (d["id"],),
     ).fetchall()
     return (
@@ -80,8 +81,8 @@ def current(db, s):
     ).fetchone()
     if a:
         e = a["evaluation"]
-        a["mandatory"] = (
-            not e or a["disputed"] or e["confidence"] < 0.70 or e["requires_self_check"]
+        a["mandatory"] = not a["disputed"] and (
+            not e or e["confidence"] < 0.70 or e["requires_self_check"]
         )
     else:
         card.pop("reference_answer")
@@ -150,7 +151,7 @@ def act(db, d, s, progress, due, p, mode):
         db.execute("update attempt set evaluation=%s where id=%s", (Jsonb(e), a["id"]))
         return
     if p.action == "dispute":
-        require(a["evaluation"] and not a["disputed"])
+        require(a["evaluation"] and not a["mandatory"] and not a["disputed"])
         db.execute("update attempt set disputed=true where id=%s", (a["id"],))
         db.execute(
             "insert into quality_event values(gen_random_uuid(),%s,'grade_disputed',%s,now())",
@@ -159,12 +160,17 @@ def act(db, d, s, progress, due, p, mode):
         return
     require(p.action == "next")
     e = a["evaluation"] or {}
+    require(p.feedback is None or a["disputed"], code=422)
     if a["mandatory"]:
         require(p.grade in ratings, "Выберите самооценку.", 422)
     else:
         require(not p.grade)
-    result = p.grade or e["status"]
-    rating = ratings[result]
+    if a["disputed"]:
+        result, source, rating = "disputed", "system", fsrs.Rating.Again
+    else:
+        result = p.grade or e["status"]
+        source = "student" if p.grade else "model"
+        rating = ratings[result]
     state = db.execute(
         "select state from review_schedule where card_id=%s", (p.card,)
     ).fetchone()["state"]
@@ -172,20 +178,21 @@ def act(db, d, s, progress, due, p, mode):
         fsrs.Card.from_dict(state) if state else fsrs.Card(), rating
     )
     db.execute(
-        """insert into review(id,card_id,answer,result,assessed_by,model_result,model_confidence,requires_self_check,disputed,rating,cycle)
- values(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+        """insert into review(id,card_id,answer,result,assessed_by,model_result,model_confidence,requires_self_check,disputed,rating,cycle,dispute_feedback)
+ values(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
         (
             a["id"],
             p.card,
             a["answer"],
             result,
-            "student" if p.grade else "model",
+            source,
             e.get("status"),
             e.get("confidence"),
             e.get("requires_self_check", False),
             a["disputed"],
             int(rating),
             s["cycle"],
+            p.feedback,
         ),
     )
     db.execute(
