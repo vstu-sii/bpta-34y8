@@ -1,0 +1,15 @@
+name: bpta-demo
+services:
+  web:
+    ports: !override ["80:80", "443:443"]
+    environment:
+      SITE: https://${DEMO_DOMAIN:?set DEMO_DOMAIN}
+    volumes: [certs:/data]
+  app:
+    environment:
+      APP_MODE: demo
+      PUBLIC_ORIGIN: https://${DEMO_DOMAIN:?set DEMO_DOMAIN}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set demo password}
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?set demo token}
+volumes:
+  certs:

@@ -1,5 +1,14 @@
 .git
 .env
+**/.env
+.env.*
+**/.env.*
+**/*.key
+**/*.pem
+**/*.dump
+**/*.sqlite*
+.pytest_cache
+BPTA_Lab3_Codex.md
 *.zip
 node_modules
 __pycache__
@@ -7,3 +16,10 @@ __pycache__
 docs
 frontend
 database
+
+!database
+database/*
+!database/schema.sql
+BPTA_Lab3
+.quality-worktree
+.venv

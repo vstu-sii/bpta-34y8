@@ -1,40 +1,107 @@
 # БПТА
 
+БПТА — учебный проект по дисциплине «Системы искусственного интеллекта».
+Студент загружает конспект и вопросы, проверяет карточки, отвечает на них
+и отслеживает прогресс. Расписание повторений рассчитывает FSRS 6.3.0.
+Интерфейс и FastAPI работают с PostgreSQL. Реальный AI-сервис подключается отдельно.
+
+## ЛР № 3 · Запуск с тестовым HTTP-адаптером
+
+Из корня проекта с Docker Compose v2 и Python 3.11+ выполните
+
+```sh
+python scripts/check-lab3.py --serve
+```
+
+Дождитесь адреса `http://localhost:<порт>` в терминале. Откройте его,
+загрузите [конспект](backend/tests/notes.txt) и [вопросы](backend/tests/questions.txt),
+сформируйте и примите карточку. В тренировке ответ `dispute-test` даёт
+уверенный тестовый вердикт с кнопкой «Оспорить оценку». Остальные ответы
+вызывают самопроверку. Никакая языковая модель в этом режиме не вызывается.
+Для остановки нажмите Enter в терминале. Тестовые данные удалятся.
+
+### Автоматическая проверка ЛР № 3
+
+Нужны также Node.js 22+ и Edge в Windows или Chromium Playwright в Linux.
+В Linux после установки пакетов выполните `npx playwright-core install --with-deps chromium`.
+
+```sh
+npm ci --ignore-scripts
+python scripts/check-lab3.py
+```
+
+Скрипт использует самостоятельный [тестовый Compose](backend/tests/compose.test.yml),
+случайное имя проекта, свободный порт loopback, отдельные сети и том.
+Он читает `.env.example`, игнорирует переменные COMPOSE_* и не подключает
+рабочие тома. Базы bpta_test и bpta_browser разделяют pytest и браузер.
+Маркер запуска проверяется до загрузки файлов. Проверка останавливает и снова
+поднимает все четыре контейнера, завершает спор, затем удаляет только свой проект
+и его тома. Не объединяйте тестовую конфигурацию с рабочей.
+
+## ЛР № 3 · Подключение настоящего AI-сервиса
+
+Для этого режима требуется внешний образ AI Engineer с [OpenAPI 0.3.0](api/openapi.yaml),
+`/ready` на порту 8000, хранилищем `/jobs` и поддержкой переменных из
+[compose.yml](compose.yml). Совместный запуск с моделью пока не подтверждён.
+
+1. Создайте `.env` по образцу `.env.example` или дополните существующий файл.
+   Задайте `AGENT_IMAGE` с реализацией OpenAPI, `SERVICE_TOKEN`, `POSTGRES_PASSWORD`,
+   `TRACE_PASSWORD`, `NEXTAUTH_SECRET`, `SALT` разными случайными строками
+   (например, по 32 байта в hex). Для Langfuse задайте ключи проекта
+   `LANGFUSE_PUBLIC_KEY` и `LANGFUSE_SECRET_KEY` с префиксами pk-lf- и sk-lf-.
+   Ключ `AI_API_KEY` нужен для облачного адаптера. Локальный адаптер его не получает.
+2. При первой установке подготовьте веса в том же Compose-проекте.
+
+   ```sh
+   docker compose up -d ollama
+   docker compose exec ollama ollama pull qwen3.5:4b
+   docker compose exec ollama ollama show qwen3.5:4b
+   ```
+
+3. Запустите `docker compose up --build`. Проверьте `docker compose ps`.
+   Откройте http://localhost:8080 и загрузите [конспект](backend/tests/notes.txt)
+   и [вопросы](backend/tests/questions.txt). Выберите генерацию, примите карточки,
+   пройдите очередь и проверьте прогресс. Для облака нужно отдельное согласие в UI.
+   Остановка через `docker compose down` сохраняет тома.
+
+### База данных и демо
+
+Миграции выполняются автоматически. Повторный запуск вручную через
+`docker compose run --rm app python -m backend.models.db`.
+Перед переносом ЛР № 2 проверьте копию на отдельном проекте. Выгрузка и
+восстановление в **пустую** БД до старта app (укажите имя своего контейнера
+источника через соответствующий Compose-проект)
+
+```sh
+docker compose exec db pg_dump -U bpta -Fc -f /tmp/bpta.dump bpta
+docker compose cp db:/tmp/bpta.dump ../bpta.dump
+docker compose -p bpta-restore up -d --wait db
+docker compose -p bpta-restore cp ../bpta.dump db:/tmp/bpta.dump
+docker compose -p bpta-restore exec db pg_restore -U bpta -d bpta --exit-on-error /tmp/bpta.dump
+docker compose -p bpta-restore run --rm app python -m backend.models.db
+```
+
+Для HTTPS-демо используйте отдельный сервер, DNS, порты 80/443, отдельные
+секреты и тома. В серверном `.env` задайте `APP_MODE=demo`, `DEMO_DOMAIN`
+без схемы, `COMPOSE_FILE=compose.yml:compose.demo.yml` (Linux, Compose ≥2.24.4).
+Подготовьте модель и запустите те же команды через утверждённый процесс деплоя.
+Внешний доступ только через Caddy. Langfuse доступен внутри сети.
+Ограничения, API и результаты приведены в [отчёте Delivery](docs/agent-workflow.md).
+
 [![CI](https://github.com/vstu-sii/bpta-34y8/actions/workflows/ci.yml/badge.svg)](https://github.com/vstu-sii/bpta-34y8/actions/workflows/ci.yml)
 
 
 
 Учебный командный проект по дисциплине «Системы искусственного интеллекта».
 
-## О проекте
-
-Репозиторий предназначен для командной разработки проекта в рамках курса
-«Системы искусственного интеллекта». 
-
-Проект  заключается во внедрении искуственного ителлекта в процесс подготовки по конспекту.
-
-В качестве входных данных имеются сам коспект и список вопросов по зачёту. 
-
-Агент должен сформироовать карточки, представляющие собой краткую версию информации представленной в конспекте по каждому из вопросов. 
-
-Кроме того, карточки должны повторяться с определённой частотой на основе арифметики по кривой забывания. 
-
-Степень запоминания материала регулируется  на основе ответов, выдаваемых студентом. 
-
-Формат ответа от студента - текст. 
-
-
 ## Структура проекта
 
-Структура репозитория будет формироваться по мере развития проекта.
-
-Текущая структура репозитория:
-
-- `src/agent/` — логика ИИ-агента
-- `src/model/` — взаимодействие с моделью
-- `src/app/` — основная логика приложения
-- `src/app/main.py` — точка входа приложения
-- `tests/` — тесты проекта
+- `backend/main.py`, `backend/materials.py`, `backend/study.py` — FastAPI, загрузка, попытки, расписание и прогресс
+- `backend/agent.py` — клиент AI, проверка и сохранение результатов
+- `backend/models/`, `migrations/` — подключение к PostgreSQL и миграции ЛР № 3
+- `backend/tests/`, `scripts/check-lab3.py` — тестовые данные, адаптер, pytest и Playwright
+- `frontend/app/`, `frontend/Caddyfile` — четыре экрана и прокси ЛР № 3
+- `src/app/main.py`, `Dockerfile` — HTTP-заглушка для ЛР № 2
 - `docs/` — документация
 - `docs/brief.md` — описание проблемы и проекта
 - `docs/prd.md` — продуктовые требования
@@ -52,12 +119,10 @@
 - `api/openapi.yaml` — канонический AI-контракт; `docs/api/openapi.yaml` — совместимая копия
 - `package.json`, `package-lock.json` — зафиксированные aact и Playwright
 - `scripts/check-delivery.py`, `scripts/check-compose.py` — проверки комплекта и изолированного стека
-- `config/` — конфигурационные файлы
 - `.github/` — шаблоны и настройки GitHub
 - `.github/PULL_REQUEST_TEMPLATE.md` — шаблон описания Pull Request
 - `.github/workflows/ci.yml` — проверки CI
-- `Dockerfile` — сборка контейнера приложения
-- `compose.yml` — стандартная точка входа Docker Compose, подключает dev-конфигурацию
+- `compose.yml` — контур ЛР № 3, сборка через `backend/Dockerfile`
 - `compose.dev.yml` — конфигурация Docker Compose для dev-окружения
 - `.env.example` — пример переменных окружения
 - `.gitignore` — список файлов и каталогов, которые не должны попадать в Git
@@ -66,14 +131,9 @@
 - `disputa.ps1` — запуск Disputa с закреплённым курсом проекта
 - `README.md` — описание проекта и инструкция по запуску
 
-Каталоги `src/agent/`, `src/model/`, `tests/` и `config/` пока пустые; Git не сохраняет пустые каталоги.
+## ЛР № 2 · Архивный прототип
 
-### Требования
-
-Для запуска dev-окружения необходимо установить:
-
-- Docker
-- Docker Compose
+Нужны Docker и Docker Compose. Следующие команды относятся только к ЛР № 2.
 
 ### Переменные окружения
 
@@ -86,7 +146,7 @@ Dev-окружение запускается после клонировани�
 Для PowerShell:
 
 ```powershell
-Copy-Item .env.example .env
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
 `POSTGRES_PASSWORD` можно переопределить в `.env`. Если переменная отсутствует
@@ -102,7 +162,7 @@ Copy-Item .env.example .env
 docker compose -f compose.dev.yml up -d --wait
 ```
 
-Также доступен запуск через стандартный `compose.yml`: `docker compose up -d`.
+Для ЛР № 2 используйте только `-f compose.dev.yml`.
 
 Для проверки без изменения существующего `.env`:
 `docker compose --env-file .env.example -f compose.dev.yml up -d --build --wait`.
@@ -146,16 +206,12 @@ docker compose -f compose.dev.yml down
 | Роман | Продукт |
 | Иван | Выкатка |
 
-## Правила работы с репозиторием
-
 ## Разработка
 
 Правила работы с репозиторием, именования веток, оформления коммитов и Pull Request описаны в [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Документация
 
-Дополнительная документация проекта будет размещаться в каталоге `docs/`.
-
-## Статус проекта
-
-Проект находится на начальном этапе разработки.
+- [Контракт приложения и хранение](docs/delivery-api.md)
+- [Отчёт Delivery ЛР № 3](docs/agent-workflow.md)
+- [Архитектура ЛР № 2](docs/architecture/README.md)

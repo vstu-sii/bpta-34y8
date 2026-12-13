@@ -10,6 +10,22 @@ permissions:
   contents: read
 
 jobs:
+  delivery:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci --ignore-scripts
+      - run: npx playwright-core install --with-deps chromium
+      - run: docker compose --env-file .env.example config --quiet
+      - name: Backend tests, browser flow and restart with HTTP fixture
+        run: python scripts/check-lab3.py
+
   architecture:
     name: Architecture
     runs-on: ubuntu-latest

@@ -1,5 +1,13 @@
 # Environment variables
 .env
+.env.*
+!.env.example
+*.pem
+*.key
+*.dump
+*.sqlite*
+.pytest_cache/
+/BPTA_Lab3_Codex.md
 
 # Python
 __pycache__/
@@ -18,3 +26,6 @@ Thumbs.db
 # Local dependencies and project backups
 node_modules/
 project-backup-*.zip
+
+# Local lab instructions and references
+/BPTA_Lab3/
