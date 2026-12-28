@@ -26,3 +26,10 @@ BPTA_Lab3
 main_git
 AI_E_context.md
 *.log
+
+# Local model and private experiment artifacts
+*.gguf
+*.env
+*.log
+/jobs/
+/metrics.jsonl

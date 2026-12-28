@@ -29,3 +29,14 @@ project-backup-*.zip
 
 # Local lab instructions and references
 /BPTA_Lab3/
+
+# Local model and private experiment artifacts
+*.gguf
+*.env
+*.log
+/jobs/
+/metrics.jsonl
+/main_git/
+/main_git.zip
+/AI_E_context.md
+/.quality-worktree/

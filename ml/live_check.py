@@ -33,16 +33,32 @@ def job(client, chunk, question, types):
         },
     )
     res.raise_for_status()
+    assert res.status_code == 202
     jid = validate("JobAccepted", res.json())["job_id"]
     for _ in range(240):
         r = client.get("card-generation-jobs/" + jid)
         r.raise_for_status()
         state = validate("GenerationJob", r.json())
         if state["status"] not in ("queued", "running"):
-            assert all(c["source_fragment"] in chunk["text"] for c in state["cards"])
+            assert state["job_id"] == jid and state["status"] == "completed", state[
+                "status"
+            ]
+            assert not state["chunk_errors"] and len(state["cards"]) == 1
+            check_card(state["cards"][0], chunk, question, types)
             return state
         time.sleep(1)
     raise TimeoutError(jid)
+
+
+def check_card(card, chunk, question, types):
+    assert card["card_type"] in types and card["question"] == question
+    assert card["answer"].strip() and card["source_fragment"].strip()
+    assert card["source_fragment"] in chunk["text"]
+    assert all(
+        card[k] == chunk[k] for k in ("chunk_id", "source_page", "source_locator")
+    )
+    if card["card_type"] == "formula":
+        assert card["formula"] in chunk["text"] and card["variables"]
 
 
 def main():
@@ -75,14 +91,22 @@ def main():
                 "max_attempts": 2,
             },
         )
+        repair.raise_for_status()
         fixed = validate("RepairCardResponse", repair.json())
+        assert repair.status_code == 200 and fixed["status"] == "repaired"
+        assert not fixed["remaining_errors"] and fixed.get("card")
+        check_card(fixed["card"], CHUNK, QUESTIONS["short_qa"], ["short_qa"])
         print("repair", repair.status_code, fixed["status"], fixed["usage"], flush=True)
         ref = CHUNK["text"].split("Ом). ")[1]
-        for answer in [
-            "В первом случае ток удвоится, во втором станет вдвое меньше.",
-            "При удвоении напряжения ток удвоится.",
-            "В обоих случаях ток не меняется.",
-        ]:
+        for expected, answer in zip(
+            ("correct", "partially_correct", "incorrect"),
+            [
+                "В первом случае ток удвоится, во втором станет вдвое меньше.",
+                "При удвоении напряжения ток удвоится.",
+                "В обоих случаях ток не меняется.",
+            ],
+            strict=True,
+        ):
             r = client.post(
                 "answers/evaluate",
                 json={
@@ -95,6 +119,7 @@ def main():
             )
             r.raise_for_status()
             grade = validate("AnswerEvaluation", r.json())
+            assert grade["status"] == expected, (expected, grade["status"])
             print(
                 "evaluate",
                 grade["status"],
