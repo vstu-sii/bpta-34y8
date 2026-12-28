@@ -10,6 +10,13 @@ permissions:
   contents: read
 
 jobs:
+  ai-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -f ml/Dockerfile -t bpta-ai-test .
+      - run: docker run --rm --network none bpta-ai-test python -m pytest -q -p no:cacheprovider ml/tests
+
   delivery:
     runs-on: ubuntu-latest
     steps:

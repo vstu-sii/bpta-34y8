@@ -182,7 +182,7 @@ def upload(
                     "n": d["frozen_size"],
                     "source": d["title"],
                     "types": types,
-                    "mode": u["mode"],
+                    "mode": "local",
                     "ns": d["north_star"],
                     "seconds": prog["seconds"],
                     "self_share": sum(
@@ -214,10 +214,10 @@ def upload(
 
 @app.get("/api/state")
 def state(req: Request, res: Response):
-    with context(req, res) as (db, u, d):
+    with context(req, res) as (db, _u, d):
         out = {
             "fixture": os.getenv("BPTA_TEST_RUN"),
-            "mode": u["mode"],
+            "mode": "local",
             "demo": DEMO,
             "options": OPTIONS if DEMO else [],
             "sample": QUESTION if DEMO else None,
@@ -298,8 +298,8 @@ def execute(db, u, d, p, key):
     prog, s, due = study.snapshot(db, d) if d else (None, None, None)
     if a in ("local", "cloud"):
         require(
-            not s and (a == "local" or p.confirm),
-            "Нужно согласие на облачную обработку.",
+            not s and a == "local",
+            "В этой версии доступна только локальная модель.",
         )
         db.execute("update student set mode=%s where id=%s", (a, u["id"]))
         return

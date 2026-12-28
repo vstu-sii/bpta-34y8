@@ -74,6 +74,7 @@ function jobInfo(j) {
   return `<aside><strong>${labels[j.status]}</strong> · ${x.completed_chunks} из ${x.total_chunks} фрагментов
  <progress max="${x.total_chunks}" value="${x.completed_chunks}"></progress>
  ${(x.chunk_errors || []).map((e) => `<p>Фрагмент ${e.chunk_id} · ${esc(e.code)} — ${esc(e.message)}</p>`).join("")}
+ ${j.status === "completed" && x.saved === 0 ? "В конспекте не найдено новых подтверждённых ответов. Проверьте вопросы и материал." : ""}
  ${x.rejected ? "Не прошли проверку источника — " + x.rejected : ""}</aside>`;
 }
 function home(s, p, busy) {
@@ -87,7 +88,7 @@ function home(s, p, busy) {
  ${s.document ? `<p>Конспект · ${esc(s.notes)}<br>Вопросы · ${esc(s.questions)}</p><details><summary>Список вопросов (${s.list.length})</summary><ol>${s.list.map((q) => `<li>${esc(q)}</li>`).join("")}</ol></details>` : ""}
  <form>${s.demo ? "" : `<div class="grid"><label>Конспект до 10 МиБ<input required type="file" name="notes" accept=".txt,.md,.pdf"></label><label>Вопросы по одному на строку<input required type="file" name="questions" accept=".txt"></label></div>`}
  <button ${busy ? "disabled" : ""}>${s.document ? "Заменить набор" : s.demo ? "Загрузить демо-набор" : "Загрузить материалы"}</button></form></section>
- <div class="row">Модель · ${s.mode === "cloud" ? "Облачная" : "Локальная"} ${btn(s.mode === "cloud" ? "local" : "cloud", s.mode === "cloud" ? "Перейти на локальную" : "Выбрать облачную", busy || s.session)}</div>
+ <div class="row">Модель · Qwen3 4B · локально</div>
  ${jobInfo(s.job)}
  <div class="grid">${stat("Карточек в наборе", n + m)}${stat("Статус приёмки", n + " из " + (n + m) + " приняты")}</div>
  <p></p><div class="grid">${btn("generate", ["failed", "partial"].includes(s.job?.status) ? "Повторить генерацию" : "Сформировать карточки", busy || !s.document || s.frozen, true)}
@@ -217,14 +218,11 @@ view.onclick = (e) => {
   const c = state.session;
   const body = { action, document: state.document };
   if (
-    action === "cloud" ||
     (action === "start" && !c && state.deck_status === "partial")
   ) {
     if (
       !confirm(
-        action === "cloud"
-          ? "Разрешить отправку фрагментов, вопросов и ответов облачному провайдеру?"
-          : "Часть материала не обработана. Зафиксировать неполную колоду?",
+        "Часть материала не обработана. Зафиксировать неполную колоду?",
       )
     )
       return;

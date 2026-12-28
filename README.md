@@ -38,31 +38,22 @@ python scripts/check-lab3.py
 поднимает все четыре контейнера, завершает спор, затем удаляет только свой проект
 и его тома. Не объединяйте тестовую конфигурацию с рабочей.
 
-## ЛР № 3 · Подключение настоящего AI-сервиса
+## ЛР № 3 · Локальная Qwen и Langfuse
 
-Для этого режима требуется внешний образ AI Engineer с [OpenAPI 0.3.0](api/openapi.yaml),
-`/ready` на порту 8000, хранилищем `/jobs` и поддержкой переменных из
-[compose.yml](compose.yml). Совместный запуск с моделью пока не подтверждён.
+Нужны Docker Compose v2 с Linux-контейнерами и Python 3.11+. На проверенной машине доступно 30,8 ГиБ RAM. Поместите [Qwen3-4B-Instruct-2507-Q4_K_M.gguf](https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/a06e946bb6b655725eafa393f4a9745d460374c9/Qwen3-4B-Instruct-2507-Q4_K_M.gguf) рядом с репозиторием в каталоге `../AI_sandbox/` или задайте переменную `GGUF_PATH` с путём к файлу. Уже скачанные веса подходят. Запуск из корня проекта, в том числе повторный
 
-1. Создайте `.env` по образцу `.env.example` или дополните существующий файл.
-   Задайте `AGENT_IMAGE` с реализацией OpenAPI, `SERVICE_TOKEN`, `POSTGRES_PASSWORD`,
-   `TRACE_PASSWORD`, `NEXTAUTH_SECRET`, `SALT` разными случайными строками
-   (например, по 32 байта в hex). Для Langfuse задайте ключи проекта
-   `LANGFUSE_PUBLIC_KEY` и `LANGFUSE_SECRET_KEY` с префиксами pk-lf- и sk-lf-.
-   Ключ `AI_API_KEY` нужен для облачного адаптера. Локальный адаптер его не получает.
-2. При первой установке подготовьте веса в том же Compose-проекте.
+```sh
+python scripts/start-ai.py
+```
 
-   ```sh
-   docker compose up -d ollama
-   docker compose exec ollama ollama pull qwen3.5:4b
-   docker compose exec ollama ollama show qwen3.5:4b
-   ```
+Команда проверяет SHA-256, создаёт при первом запуске закрытый локальный файл `.env.ai-local` и выполняет `docker compose -p bpta-ai-local --env-file .env.ai-local -f compose.yml up --build -d --wait --wait-timeout 240`. Существующий .env оставьте на месте. Имена томов зависят от проекта Compose. Этот запуск изолирован от прежней БД. Не теряйте файл с паролями и не публикуйте его. Внешний доступ нужен для первоначального получения образов и сборки зависимостей. Запросы к модели остаются внутри Compose.
 
-3. Запустите `docker compose up --build`. Проверьте `docker compose ps`.
-   Откройте http://localhost:8080 и загрузите [конспект](backend/tests/notes.txt)
-   и [вопросы](backend/tests/questions.txt). Выберите генерацию, примите карточки,
-   пройдите очередь и проверьте прогресс. Для облака нужно отдельное согласие в UI.
-   Остановка через `docker compose down` сохраняет тома.
+1. В [интерфейсе](http://localhost:8080) загрузите [конспект](backend/tests/notes.txt) и [вопросы](backend/tests/questions.txt). Запустите генерацию, дождитесь результата, примите карточку и начните повторение. При ошибке доступен повтор. Оценивание занимает десятки секунд.
+2. В [локальном Langfuse](http://localhost:3030) войдите с TRACE_EMAIL и TRACE_LOGIN из .env.ai-local. Откройте Lab3 → Tracing и выберите вызов. Содержимое учебных данных сохраняется в трассах. Для лабораторной используйте только согласованные примеры. Для изменения портов добавьте WEB_PORT и TRACE_PORT в этот же файл до запуска.
+3. Остановка с сохранением данных — `python scripts/start-ai.py stop`. Для просмотра состояния используйте `docker compose -p bpta-ai-local --env-file .env.ai-local ps`.
+4. Автономные тесты AI после сборки — `docker compose -p bpta-ai-local --env-file .env.ai-local run --rm --no-deps agent-local python -m pytest -q -p no:cacheprovider ml/tests`. Живой запрос — `docker compose -p bpta-ai-local --env-file .env.ai-local exec -T agent-local python -m ml.live_check`. Отчёт и ноутбук доступны в [экспериментах](docs/experiments/lab3.md).
+
+Только CPU llama.cpp и локальная Qwen. Облачный режим отключён. Веса подключены только к model в режиме чтения. AI и модель без открытых портов. Браузер работает с Delivery, а Delivery вызывает внутренний AI API. Не запускайте публичное демо с этими учётными данными.
 
 ### База данных и демо
 
@@ -85,7 +76,7 @@ docker compose -p bpta-restore run --rm app python -m backend.models.db
 секреты и тома. В серверном `.env` задайте `APP_MODE=demo`, `DEMO_DOMAIN`
 без схемы, `COMPOSE_FILE=compose.yml:compose.demo.yml` (Linux, Compose ≥2.24.4).
 Подготовьте модель и запустите те же команды через утверждённый процесс деплоя.
-Внешний доступ только через Caddy. Langfuse доступен внутри сети.
+Внешний доступ только через Caddy. Локальный Langfuse публикуется только на loopback.
 Ограничения, API и результаты приведены в [отчёте Delivery](docs/agent-workflow.md).
 
 [![CI](https://github.com/vstu-sii/bpta-34y8/actions/workflows/ci.yml/badge.svg)](https://github.com/vstu-sii/bpta-34y8/actions/workflows/ci.yml)

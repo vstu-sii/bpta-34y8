@@ -23,3 +23,6 @@ database/*
 BPTA_Lab3
 .quality-worktree
 .venv
+main_git
+AI_E_context.md
+*.log

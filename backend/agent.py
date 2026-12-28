@@ -21,17 +21,20 @@ def valid(kind, value):
     return Draft202012Validator(schema, format_checker=FormatChecker()).is_valid(value)
 
 
-def call(mode, path, kind, body=None):
-    host = "ai-service-local" if mode == "local" else "ai-service"
+def call(mode, path, kind, body=None, *, attempt_id=None):
+    host = "ai-service-local"
     token = os.environ["SERVICE_TOKEN"]
     if not token:
         raise ValueError()
+    headers = {"Authorization": "Bearer " + token}
+    if attempt_id:
+        headers["X-Attempt-ID"] = str(attempt_id)
     r = httpx.request(
         "GET" if body is None else "POST",
         f"http://{host}:8000/ai/v1/" + path,
         json=body,
-        headers={"Authorization": "Bearer " + token},
-        timeout=30,
+        headers=headers,
+        timeout=180 if kind == "AnswerEvaluation" else 30,
         trust_env=False,
     )
     if r.status_code != (202 if kind == "JobAccepted" else 200):
@@ -101,7 +104,7 @@ def generate(db, d, mode, key, target):
         "document_id": str(d),
         "chunks": chunks,
         "exam_questions": [q["question"] for q in qs],
-        "prompt_version": "cards-v2",
+        "prompt_version": "cards-v4",
         "requested_types": ["short_qa", "summary", "formula"],
     }
     require(

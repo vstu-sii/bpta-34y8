@@ -145,7 +145,9 @@ def act(db, d, s, progress, due, p, mode):
             "student_answer": a["answer"],
         }
         try:
-            e = agent.call(mode, "answers/evaluate", "AnswerEvaluation", body)
+            e = agent.call(
+                mode, "answers/evaluate", "AnswerEvaluation", body, attempt_id=a["id"]
+            )
         except (ValueError, httpx.HTTPError, KeyError):
             return
         db.execute("update attempt set evaluation=%s where id=%s", (Jsonb(e), a["id"]))
