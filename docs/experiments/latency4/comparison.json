@@ -1,0 +1,83 @@
+{
+  "A": {
+    "n": 21,
+    "automatic_failures": [
+      "GD-041",
+      "Q6-01"
+    ],
+    "latency_ms": {
+      "generate": {
+        "n": 1,
+        "p50": 8269,
+        "p95": 8269,
+        "maximum": 8269
+      },
+      "Q6": {
+        "n": 20,
+        "p50": 10401.0,
+        "p95": 10617,
+        "maximum": 11058
+      }
+    },
+    "tokens": {
+      "generate": {
+        "prompt_tokens": 433,
+        "completion_tokens": 75,
+        "total_tokens": 508
+      },
+      "Q6": {
+        "prompt_tokens": 8660,
+        "completion_tokens": 3286,
+        "total_tokens": 11946
+      }
+    },
+    "cases": {
+      "GD-041": {
+        "expected": "short_qa",
+        "actual": "short_qa",
+        "automatic_pass": false,
+        "ms": 8269,
+        "tokens": 508
+      }
+    }
+  },
+  "B": {
+    "n": 21,
+    "automatic_failures": [],
+    "latency_ms": {
+      "generate": {
+        "n": 1,
+        "p50": 1844,
+        "p95": 1844,
+        "maximum": 1844
+      },
+      "Q6": {
+        "n": 20,
+        "p50": 421.0,
+        "p95": 434,
+        "maximum": 449
+      }
+    },
+    "tokens": {
+      "generate": {
+        "prompt_tokens": 183,
+        "completion_tokens": 6,
+        "total_tokens": 189
+      },
+      "Q6": {
+        "prompt_tokens": 3660,
+        "completion_tokens": 120,
+        "total_tokens": 3780
+      }
+    },
+    "cases": {
+      "GD-041": {
+        "expected": "short_qa",
+        "actual": "short_qa",
+        "automatic_pass": true,
+        "ms": 1844,
+        "tokens": 189
+      }
+    }
+  }
+}

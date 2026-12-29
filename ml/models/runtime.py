@@ -105,6 +105,9 @@ class Run:
             budget = min(1400, 8192 - size - 64)
             if budget < 256:
                 raise Invalid("context")
+            modal = b["response_format"]["json_schema"]["name"] == "modality"
+            if modal:
+                budget = 48
             for attempt in range(tries):
                 event = dict(
                     self.meta,
@@ -112,7 +115,13 @@ class Run:
                     trace_id=uuid4().hex,
                     operation=op,
                     model=MODEL,
-                    prompt_version=op
+                    prompt_version="modality-v2"
+                    if modal
+                    else op + "-glossary-v2"
+                    if self.meta.get("glossary")
+                    else "cards-lab4-v2"
+                    if b["response_format"]["json_schema"]["name"] == "cards_v2"
+                    else op
                     + (
                         "-v4"
                         if b["response_format"]["json_schema"]["name"] == "indexed_card"
@@ -137,6 +146,9 @@ class Run:
                         self.tokens[n] += event[key]
                     if res["choices"][0]["finish_reason"] != "stop":
                         raise Invalid("truncated")
+                    # The stop token is excluded by llama.cpp for the flat enum object.
+                    if modal and not output.rstrip().endswith("}"):
+                        output += "}"
                     value = json.loads(output)
                     if "\\u0000" in json.dumps(value):
                         raise Invalid()
