@@ -34,8 +34,9 @@ def main():
         temp.mkdir()
         for file in ("compose.yml", "compose.production.yml", "compose.staging.yml"):
             shutil.copyfile(file, temp / file)
-        for folder in ("frontend", "monitoring"):
-            shutil.copytree(folder, temp / folder)
+        shutil.copytree("frontend/app", temp / "frontend/app")
+        shutil.copyfile("frontend/Caddyfile", temp / "frontend/Caddyfile")
+        shutil.copytree("monitoring", temp / "monitoring")
         temp.rename(bundle)
 
     def start(sha):

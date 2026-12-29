@@ -5,8 +5,9 @@ import fsrs
 import httpx
 from psycopg.types.json import Jsonb
 
-from backend import agent
+from backend import agent, limits
 from backend.materials import require
+from backend.observability import event
 
 ratings = {
     "incorrect": fsrs.Rating.Again,
@@ -144,9 +145,6 @@ def act(db, d, s, progress, due, p, mode):
             "source_fragment": c["source_quote"],
             "student_answer": a["answer"],
         }
-        from backend import limits
-        from backend.observability import event
-
         owner = db.execute(
             "select student_id from document where id=%s", (d,)
         ).fetchone()["student_id"]

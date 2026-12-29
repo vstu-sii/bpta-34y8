@@ -14,6 +14,7 @@ from fastapi.responses import JSONResponse
 from jsonschema import ValidationError
 from pydantic import RootModel
 
+from backend.observability import event
 from ml import tracing
 from ml.models import baseline
 from ml.models.runtime import (
@@ -89,6 +90,7 @@ async def authorize(req: Request, call_next):
         if not secret or not secrets.compare_digest(
             req.headers.get("authorization", "").encode(), ("Bearer " + secret).encode()
         ):
+            event("guard", service="agent", reason="authorization")
             return problem(401, "Unauthorized")
     return await call_next(req)
 

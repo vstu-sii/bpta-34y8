@@ -113,7 +113,13 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "increase({__name__=~\"bpta_(tokens|reserved)_total\"}[5m])"
+          "expr": "increase(bpta_tokens_total[5m])",
+          "legendFormat": "tokens"
+        },
+        {
+          "refId": "B",
+          "expr": "increase(bpta_reserved_total[5m])",
+          "legendFormat": "reserved"
         }
       ]
     },
@@ -134,7 +140,23 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "increase({__name__=~\"bpta_(limit|guard|fallback)_total\"}[5m])"
+          "expr": "increase(bpta_limit_total[5m])",
+          "legendFormat": "limit"
+        },
+        {
+          "refId": "B",
+          "expr": "increase(bpta_guard_total[5m])",
+          "legendFormat": "guard"
+        },
+        {
+          "refId": "C",
+          "expr": "increase(bpta_fallback_total[5m])",
+          "legendFormat": "fallback"
+        },
+        {
+          "refId": "D",
+          "expr": "increase(bpta_dropped_total[5m])",
+          "legendFormat": "dropped"
         }
       ]
     },
@@ -155,7 +177,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "{service=\"app\"} | json"
+          "expr": "{service=~\"app|agent\",event!=\"llm\"}"
         }
       ]
     },
@@ -176,7 +198,7 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "{service=\"agent\",event=\"llm\"} | json"
+          "expr": "{service=\"agent\",event=\"llm\"}"
         }
       ]
     }

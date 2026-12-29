@@ -53,11 +53,15 @@ def call(mode, path, kind, body=None, *, attempt_id=None):
         cards = result.pop("cards")
         result["cards"] = []
         if not valid(kind, result):
+            event("guard", reason="invalid_job")
             raise ValueError()
         result["cards"] = [c for c in cards if valid("Card", c)]
         result["invalid_count"] = len(cards) - len(result["cards"])
+        if result["invalid_count"]:
+            event("guard", result["invalid_count"], reason="invalid_card")
         return result
     if not valid(kind, result):
+        event("guard", reason="invalid_response")
         raise ValueError()
     return result
 
@@ -123,6 +127,7 @@ def generate(db, d, mode, key, target):
         remote = call(mode, "card-generation-jobs", "JobAccepted", body)["job_id"]
         event("submitted", job_id=remote)
     except (httpx.HTTPError, ValueError, KeyError):
+        event("error", operation="submit")
         remote = None
     db.execute(
         """insert into generation_job(id,document_id,idempotency_key,remote_id,target,mode,status,details)
@@ -171,6 +176,7 @@ def ingest(db, j, r):
             or not supported(c, ch)
             or (target and (not old or old["source_chunk_id"] != ch["id"]))
         ):
+            event("guard", reason="unsupported_card")
             bad += 1
             continue
         norm = normalize(c["question"])
