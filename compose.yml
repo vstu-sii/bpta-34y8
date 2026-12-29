@@ -1,2 +1,123 @@
-include:
-  - compose.dev.yml
+name: bpta-${APP_MODE:-local}
+services:
+  web:
+    image: caddy:2-alpine
+    ports: ["127.0.0.1:${WEB_PORT:-8080}:80"]
+    networks: [frontend]
+    volumes:
+      - ./frontend/app:/srv:ro
+      - ./frontend/Caddyfile:/etc/caddy/Caddyfile:ro
+    depends_on:
+      app: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8081/health"]
+      interval: 10s
+  app:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    networks: [frontend, backend, ai]
+    environment:
+      PGHOST: db
+      PGUSER: bpta
+      PGDATABASE: bpta
+      PGPASSWORD: ${POSTGRES_PASSWORD:-local-dev-change-me}
+      SERVICE_TOKEN: ${SERVICE_TOKEN:-}
+      APP_MODE: ${APP_MODE:-local}
+      PUBLIC_ORIGIN: ${PUBLIC_ORIGIN:-http://localhost:${WEB_PORT:-8080}}
+      RATE: ${RATE:-90}
+      BUDGET: ${BUDGET:-5000}
+    depends_on:
+      db: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health',timeout=3)"]
+      interval: 5s
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: bpta
+      POSTGRES_DB: bpta
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-local-dev-change-me}
+    networks: [backend]
+    volumes: [postgres_data:/var/lib/postgresql/data]
+    healthcheck: &pgcheck
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER"]
+      interval: 5s
+  agent-local:
+    build: {context: ., dockerfile: ml/Dockerfile}
+    environment:
+      SERVICE_TOKEN: ${SERVICE_TOKEN:-}
+      JOB_STORE: /jobs
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+    volumes: [local_jobs:/jobs]
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    networks:
+      ai: {aliases: [ai-service-local]}
+      inference:
+    depends_on:
+      model: {condition: service_started}
+      langfuse: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/ready',timeout=4)"]
+      interval: 10s
+      start_period: 90s
+  model:
+    image: ghcr.io/ggml-org/llama.cpp:server@sha256:f4f011fbe563d864a1cac994d9f12962c58ce6b2cc62eaf75da758a85e2fb6b2
+    networks: [inference]
+    command: ["--offline", "--host", "0.0.0.0", "--port", "8080", "-m", "/weights/model.gguf", "-a", "Qwen3-4B-Instruct-2507", "-c", "8192", "-np", "1", "-t", "8", "-ngl", "0"]
+    volumes:
+      - type: bind
+        source: ${GGUF_PATH:-../AI_sandbox/Qwen3-4B-Instruct-2507-Q4_K_M.gguf}
+        target: /weights/model.gguf
+        read_only: true
+        bind: {create_host_path: false}
+  trace-db:
+    image: postgres:16-alpine
+    networks: [traces]
+    volumes: [trace_data:/var/lib/postgresql/data]
+    environment:
+      POSTGRES_USER: trace
+      POSTGRES_PASSWORD: ${TRACE_PASSWORD:-}
+    healthcheck: *pgcheck
+  dashboard:
+    image: caddy:2-alpine
+    command: ["caddy", "reverse-proxy", "--from", ":3000", "--to", "langfuse:3000"]
+    ports: ["127.0.0.1:${TRACE_PORT:-3030}:3000"]
+    networks: [frontend, traces]
+  langfuse:
+    image: langfuse/langfuse:2@sha256:85c278dcab96c15db94191a5c1664f85aba2d7fb6771a00e99681c902c4b7015
+    networks: [traces, ai]
+    depends_on:
+      trace-db: {condition: service_healthy}
+    environment:
+      DATABASE_URL: postgresql://trace:${TRACE_PASSWORD:-}@trace-db:5432/trace
+      HOSTNAME: "0.0.0.0"
+      NEXTAUTH_URL: http://localhost:${TRACE_PORT:-3030}
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:-}
+      SALT: ${SALT:-}
+      TELEMETRY_ENABLED: "false"
+      LANGFUSE_INIT_USER_EMAIL: ${TRACE_EMAIL:-}
+      LANGFUSE_INIT_USER_NAME: Operator
+      LANGFUSE_INIT_USER_PASSWORD: ${TRACE_LOGIN:-}
+      LANGFUSE_INIT_ORG_ID: bpta
+      LANGFUSE_INIT_ORG_NAME: BPTA
+      LANGFUSE_INIT_PROJECT_ID: lab3
+      LANGFUSE_INIT_PROJECT_NAME: Lab3
+      LANGFUSE_INIT_PROJECT_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:-}
+      LANGFUSE_INIT_PROJECT_SECRET_KEY: ${LANGFUSE_SECRET_KEY:-}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/public/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 15s
+      start_period: 60s
+networks:
+  frontend:
+  inference: {internal: true}
+  backend: {internal: true}
+  ai: {internal: true}
+  traces: {internal: true}
+volumes:
+  postgres_data:
+  local_jobs:
+  trace_data:

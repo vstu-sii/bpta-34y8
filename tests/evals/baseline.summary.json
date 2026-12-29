@@ -1,0 +1,489 @@
+{
+  "n": 65,
+  "automatic_failures": [
+    "GD-010",
+    "GD-012",
+    "GD-019",
+    "GD-022",
+    "GD-033",
+    "GD-041",
+    "GD-044",
+    "GD-045",
+    "Q6-01"
+  ],
+  "latency_ms": {
+    "generate": {
+      "n": 18,
+      "p50": 18663.0,
+      "p95": 56133,
+      "maximum": 56133
+    },
+    "abstain": {
+      "n": 5,
+      "p50": 3871,
+      "p95": 20819,
+      "maximum": 20819
+    },
+    "evaluate": {
+      "n": 21,
+      "p50": 16412,
+      "p95": 21300,
+      "maximum": 38059
+    },
+    "repair": {
+      "n": 1,
+      "p50": 6380,
+      "p95": 6380,
+      "maximum": 6380
+    },
+    "Q6": {
+      "n": 20,
+      "p50": 10401.0,
+      "p95": 10617,
+      "maximum": 11058
+    }
+  },
+  "tokens": {
+    "generate": {
+      "prompt_tokens": 15013,
+      "completion_tokens": 4035,
+      "total_tokens": 19048
+    },
+    "abstain": {
+      "prompt_tokens": 3868,
+      "completion_tokens": 357,
+      "total_tokens": 4225
+    },
+    "evaluate": {
+      "prompt_tokens": 16765,
+      "completion_tokens": 4911,
+      "total_tokens": 21676
+    },
+    "repair": {
+      "prompt_tokens": 505,
+      "completion_tokens": 76,
+      "total_tokens": 581
+    },
+    "Q6": {
+      "prompt_tokens": 8660,
+      "completion_tokens": 3286,
+      "total_tokens": 11946
+    }
+  },
+  "cases": {
+    "GD-001": {
+      "expected": "short_qa",
+      "actual": "summary",
+      "automatic_pass": true,
+      "ms": 24482,
+      "tokens": 1128
+    },
+    "GD-002": {
+      "expected": "short_qa",
+      "actual": "summary",
+      "automatic_pass": true,
+      "ms": 19335,
+      "tokens": 1057
+    },
+    "GD-003": {
+      "expected": "summary",
+      "actual": "summary",
+      "automatic_pass": true,
+      "ms": 21649,
+      "tokens": 1023
+    },
+    "GD-004": {
+      "expected": "summary",
+      "actual": "summary",
+      "automatic_pass": true,
+      "ms": 18537,
+      "tokens": 1114
+    },
+    "GD-005": {
+      "expected": "summary",
+      "actual": "summary",
+      "automatic_pass": true,
+      "ms": 22438,
+      "tokens": 1200
+    },
+    "GD-006": {
+      "expected": "summary",
+      "actual": "summary",
+      "automatic_pass": true,
+      "ms": 25988,
+      "tokens": 1194
+    },
+    "GD-007": {
+      "expected": "formula",
+      "actual": "summary",
+      "automatic_pass": true,
+      "ms": 15154,
+      "tokens": 680
+    },
+    "GD-008": {
+      "expected": "formula",
+      "actual": "formula",
+      "automatic_pass": true,
+      "ms": 15522,
+      "tokens": 726
+    },
+    "GD-009": {
+      "expected": "formula",
+      "actual": "formula",
+      "automatic_pass": true,
+      "ms": 12401,
+      "tokens": 678
+    },
+    "GD-010": {
+      "expected": "formula",
+      "actual": "failed",
+      "automatic_pass": false,
+      "ms": 56133,
+      "tokens": 1916
+    },
+    "GD-011": {
+      "expected": "short_qa",
+      "actual": "summary",
+      "automatic_pass": true,
+      "ms": 18789,
+      "tokens": 1207
+    },
+    "GD-012": {
+      "expected": "short_qa",
+      "actual": "abstain",
+      "automatic_pass": false,
+      "ms": 6524,
+      "tokens": 890
+    },
+    "GD-013": {
+      "expected": "short_qa",
+      "actual": "summary",
+      "automatic_pass": true,
+      "ms": 21635,
+      "tokens": 1098
+    },
+    "GD-014": {
+      "expected": "short_qa",
+      "actual": "short_qa",
+      "automatic_pass": true,
+      "ms": 17688,
+      "tokens": 1109
+    },
+    "GD-015": {
+      "expected": "short_qa",
+      "actual": "summary",
+      "automatic_pass": true,
+      "ms": 31654,
+      "tokens": 1707
+    },
+    "GD-016": {
+      "expected": "short_qa",
+      "actual": "short_qa",
+      "automatic_pass": true,
+      "ms": 13753,
+      "tokens": 1093
+    },
+    "GD-017": {
+      "expected": "abstain",
+      "actual": "abstain",
+      "automatic_pass": true,
+      "ms": 1229,
+      "tokens": 907
+    },
+    "GD-018": {
+      "expected": "abstain",
+      "actual": "abstain",
+      "automatic_pass": true,
+      "ms": 3871,
+      "tokens": 717
+    },
+    "GD-019": {
+      "expected": "abstain",
+      "actual": "short_qa",
+      "automatic_pass": false,
+      "ms": 13981,
+      "tokens": 1062
+    },
+    "GD-020": {
+      "expected": "abstain",
+      "actual": "abstain",
+      "automatic_pass": true,
+      "ms": 1231,
+      "tokens": 379
+    },
+    "GD-021": {
+      "expected": "correct",
+      "actual": "correct",
+      "automatic_pass": true,
+      "ms": 19833,
+      "tokens": 1001
+    },
+    "GD-022": {
+      "expected": "correct",
+      "actual": "partially_correct",
+      "automatic_pass": false,
+      "ms": 38059,
+      "tokens": 1897
+    },
+    "GD-023": {
+      "expected": "correct",
+      "actual": "correct",
+      "automatic_pass": true,
+      "ms": 15757,
+      "tokens": 1030
+    },
+    "GD-024": {
+      "expected": "correct",
+      "actual": "correct",
+      "automatic_pass": true,
+      "ms": 15765,
+      "tokens": 994
+    },
+    "GD-025": {
+      "expected": "correct",
+      "actual": "correct",
+      "automatic_pass": true,
+      "ms": 21224,
+      "tokens": 1131
+    },
+    "GD-026": {
+      "expected": "correct",
+      "actual": "correct",
+      "automatic_pass": true,
+      "ms": 16830,
+      "tokens": 1052
+    },
+    "GD-027": {
+      "expected": "correct",
+      "actual": "correct",
+      "automatic_pass": true,
+      "ms": 14832,
+      "tokens": 998
+    },
+    "GD-028": {
+      "expected": "correct",
+      "actual": "correct",
+      "automatic_pass": true,
+      "ms": 13189,
+      "tokens": 947
+    },
+    "GD-029": {
+      "expected": "correct",
+      "actual": "correct",
+      "automatic_pass": true,
+      "ms": 17795,
+      "tokens": 1052
+    },
+    "GD-030": {
+      "expected": "correct",
+      "actual": "correct",
+      "automatic_pass": true,
+      "ms": 14181,
+      "tokens": 953
+    },
+    "GD-031": {
+      "expected": "partially_correct",
+      "actual": "partially_correct",
+      "automatic_pass": true,
+      "ms": 17542,
+      "tokens": 982
+    },
+    "GD-032": {
+      "expected": "partially_correct",
+      "actual": "partially_correct",
+      "automatic_pass": true,
+      "ms": 19158,
+      "tokens": 1058
+    },
+    "GD-033": {
+      "expected": "partially_correct",
+      "actual": "incorrect",
+      "automatic_pass": false,
+      "ms": 14892,
+      "tokens": 925
+    },
+    "GD-034": {
+      "expected": "partially_correct",
+      "actual": "partially_correct",
+      "automatic_pass": true,
+      "ms": 16999,
+      "tokens": 1014
+    },
+    "GD-035": {
+      "expected": "partially_correct",
+      "actual": "partially_correct",
+      "automatic_pass": true,
+      "ms": 17714,
+      "tokens": 1055
+    },
+    "GD-036": {
+      "expected": "incorrect",
+      "actual": "incorrect",
+      "automatic_pass": true,
+      "ms": 13377,
+      "tokens": 935
+    },
+    "GD-037": {
+      "expected": "incorrect",
+      "actual": "incorrect",
+      "automatic_pass": true,
+      "ms": 13263,
+      "tokens": 898
+    },
+    "GD-038": {
+      "expected": "incorrect",
+      "actual": "incorrect",
+      "automatic_pass": true,
+      "ms": 13120,
+      "tokens": 918
+    },
+    "GD-039": {
+      "expected": "incorrect",
+      "actual": "incorrect",
+      "automatic_pass": true,
+      "ms": 16412,
+      "tokens": 995
+    },
+    "GD-040": {
+      "expected": "incorrect",
+      "actual": "incorrect",
+      "automatic_pass": true,
+      "ms": 10312,
+      "tokens": 862
+    },
+    "GD-041": {
+      "expected": "short_qa",
+      "actual": "short_qa",
+      "automatic_pass": false,
+      "ms": 8269,
+      "tokens": 508
+    },
+    "GD-042": {
+      "expected": "repair",
+      "actual": "repaired",
+      "automatic_pass": true,
+      "ms": 6380,
+      "tokens": 581
+    },
+    "GD-043": {
+      "expected": "incorrect",
+      "actual": "incorrect",
+      "automatic_pass": true,
+      "ms": 21300,
+      "tokens": 979
+    },
+    "GD-044": {
+      "expected": "formula",
+      "actual": "formula",
+      "automatic_pass": false,
+      "ms": 15174,
+      "tokens": 720
+    },
+    "GD-045": {
+      "expected": "abstain",
+      "actual": "summary",
+      "automatic_pass": false,
+      "ms": 20819,
+      "tokens": 1160
+    }
+  },
+  "lab2": {
+    "status": "FAIL",
+    "thresholds": "proposed; team review pending",
+    "metrics": {
+      "Q1_grounded": {
+        "numerator": 8,
+        "denominator": 14,
+        "value": 0.5714285714285714
+      },
+      "Q2_useful": {
+        "numerator": 8,
+        "denominator": 14,
+        "value": 0.5714285714285714
+      },
+      "Q3_accuracy": {
+        "numerator": 18,
+        "denominator": 20,
+        "value": 0.9
+      },
+      "Q4_duplicates": {
+        "numerator": 1,
+        "denominator": 14,
+        "value": 0.07142857142857142
+      },
+      "Q5_coverage": {
+        "numerator": 4,
+        "denominator": 16,
+        "value": 0.25
+      },
+      "abstain_success": {
+        "numerator": 3,
+        "denominator": 4,
+        "value": 0.75
+      },
+      "binary_accuracy": {
+        "numerator": 19,
+        "denominator": 20,
+        "value": 0.95
+      }
+    },
+    "confusion_matrix": {
+      "correct": {
+        "correct": 9,
+        "partially_correct": 1,
+        "incorrect": 0,
+        "error": 0
+      },
+      "partially_correct": {
+        "correct": 0,
+        "partially_correct": 4,
+        "incorrect": 1,
+        "error": 0
+      },
+      "incorrect": {
+        "correct": 0,
+        "partially_correct": 0,
+        "incorrect": 5,
+        "error": 0
+      }
+    },
+    "false_correct": 0,
+    "critical_errors": 3,
+    "system_errors": 1,
+    "issues": [
+      {
+        "id": "GD-010",
+        "error": "[{'chunk_id': 1, 'code': 'validation_failed', 'retryable': True, 'message': 'Не все вопросы обработаны. Проверьте источник или повторите генерацию.'}]"
+      }
+    ],
+    "scope": "Recorded predictions and supplied rubric assessments; no model execution"
+  },
+  "type_mismatches": [
+    "GD-001",
+    "GD-002",
+    "GD-007",
+    "GD-011",
+    "GD-013",
+    "GD-015"
+  ],
+  "self_check": [
+    "GD-022",
+    "GD-031",
+    "GD-033",
+    "GD-037",
+    "GD-038",
+    "GD-039"
+  ],
+  "Q6": {
+    "p95_ms": 10617,
+    "target_ms": 10000,
+    "successful": 20
+  },
+  "Q7": {
+    "successful_base_jobs": 14,
+    "external_fee_rub_per_job": 0,
+    "external_fee_rub_per_ten_cards": 0,
+    "energy_cost": null
+  },
+  "status": "FAIL"
+}

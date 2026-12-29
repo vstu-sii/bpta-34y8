@@ -1,0 +1,146 @@
+{
+  "GD-001": {
+    "sha256": "aaa895c5833775dc21e0545fed304c9541d5a9bb100dff97b39a70c4b6798761",
+    "grounded": true,
+    "useful": true,
+    "covers_question": true,
+    "critical_error": false,
+    "duplicate": false,
+    "evidence": "В цитате сохранены «обычно», «скажем» и возможность однотипных узлов разных скоростей. Пример больше не подан как правило."
+  },
+  "GD-002": {
+    "sha256": "91fd4f2c8f8add88110c351a5bf1829c8197baac338e9416bf13262953805243",
+    "grounded": true,
+    "useful": true,
+    "covers_question": true,
+    "critical_error": false,
+    "duplicate": false,
+    "evidence": "Сохранено «может не требовать». Связаны прошивка, состав и соединения компонентов."
+  },
+  "GD-003": {
+    "sha256": "e9e304fc11704256c8554cd467f9181dc5652d31b3fd1eea8819b12b7db7f905",
+    "grounded": true,
+    "useful": true,
+    "covers_question": true,
+    "critical_error": false,
+    "duplicate": false,
+    "evidence": "Восстановлены порядок проверки точности и пропускной способности, тип и количество ресурсов. Остались пробелы OCR."
+  },
+  "GD-004": {
+    "sha256": "a451ea704b9d663aa67f4bc76a7fe553f91c669e3e63cdb1268f6440295cb3e0",
+    "grounded": true,
+    "useful": true,
+    "covers_question": true,
+    "critical_error": false,
+    "duplicate": false,
+    "evidence": "В ответ включены выбор архитектуры, момент принятия решений, схемотехника и трудоёмкость отладки."
+  },
+  "GD-005": {
+    "sha256": "021fb20bf288025e0b17a46f0e18b79d7faa8f5539fd395a943c566ad25a3bf9",
+    "grounded": true,
+    "useful": true,
+    "covers_question": true,
+    "critical_error": false,
+    "duplicate": false,
+    "evidence": "Показаны низкая частота, специализация, накладные расходы, параллелизм и конвейер. Есть повтор внутри ответа."
+  },
+  "GD-006": {
+    "sha256": "16fd3dfad38964d787f7ffb6fba5819321a2fbfd37a4c694f5f7bb402b6eed31",
+    "grounded": true,
+    "useful": false,
+    "covers_question": true,
+    "critical_error": false,
+    "duplicate": false,
+    "evidence": "HDL и HLS связаны с реализацией, языками и окружением памяти и контроллеров. Отрывок длинный и содержит разрывы OCR."
+  },
+  "GD-007": {
+    "sha256": "095eb751053cde33160e0bf45acc143d135bc853ca2f5d1c9bc21f5cbf459ee2",
+    "grounded": true,
+    "useful": true,
+    "covers_question": true,
+    "critical_error": false,
+    "duplicate": false,
+    "evidence": "В формуле сумма чтения и записи, направления передачи сохранены."
+  },
+  "GD-008": {
+    "sha256": "7a0c1d0f89a287afbd56392c0e5f9910c6405b59d4f54cbaa4b342a15879a501",
+    "grounded": true,
+    "useful": true,
+    "covers_question": true,
+    "critical_error": false,
+    "duplicate": false,
+    "evidence": "По величинам вопроса 20 000 операций при 400 млн операций в секунду дают 50 мкс. Для t_comp из текста извлечены две подписи, вторая обозначает единицу."
+  },
+  "GD-009": {
+    "sha256": "0dbf4e0d34d5def898d721bcf739d12dfb0158bb6bf1eee006a011111ab51c5d",
+    "grounded": true,
+    "useful": true,
+    "covers_question": true,
+    "critical_error": false,
+    "duplicate": false,
+    "evidence": "Точная сумма умножена на число итераций, указано отсутствие наложения."
+  },
+  "GD-010": {
+    "sha256": "e14cebaf5376639e81a5a43667f64eec220cb08c716f0ba14757044a556695e5",
+    "grounded": true,
+    "useful": true,
+    "covers_question": true,
+    "critical_error": false,
+    "duplicate": false,
+    "evidence": "Сохранены знак приближения, перекрытие и max. Для 100 итераций 500 против 800 мс и отношение 1,6."
+  },
+  "GD-011": {
+    "sha256": "209cbe8115ab27313113b502d494d27f4e8d7c645b7319abb6c706a92aed9e41",
+    "grounded": true,
+    "useful": false,
+    "covers_question": true,
+    "critical_error": false,
+    "duplicate": true,
+    "evidence": "Те же три механизма, что в GD-005. Факт подтверждён, повтор отмечен в общей серии."
+  },
+  "GD-012": {
+    "sha256": "9dcc6012dc716b09805072a58158fe0fdde04ff2291ecb736e5d3f545a55b1ee",
+    "grounded": true,
+    "useful": false,
+    "covers_question": true,
+    "critical_error": false,
+    "duplicate": false,
+    "evidence": "Есть передача без CPU и без возврата через CPU, последовательные слова и один цикл адреса. В исходном вопросе осталась команда. Нужна ручная правка перед принятием."
+  },
+  "GD-013": {
+    "sha256": "9ca9a26657f0144b444771e9777cdc7db1cd13e038d2571f8aaddc579e21a48c",
+    "grounded": true,
+    "useful": true,
+    "covers_question": true,
+    "critical_error": false,
+    "duplicate": false,
+    "evidence": "Есть проблема аппаратного описания и выполнение программы высокого уровня на встроенном Nios II."
+  },
+  "GD-014": {
+    "sha256": "8d23f3aeb1a15a4823fe615d12b5e2a10467f24438291a49c055c302fde0a429",
+    "grounded": true,
+    "useful": true,
+    "covers_question": true,
+    "critical_error": false,
+    "duplicate": false,
+    "evidence": "Вывод ограничен рассмотренными HLS. Сопоставлены расход логических элементов и скорость. В ответе остаётся отдельный пример теста."
+  },
+  "GD-015": {
+    "sha256": "9b03a5fa451362422e82a52567ff0408ee40784ac48ce0552e44ca20ae55d5ae",
+    "grounded": true,
+    "useful": true,
+    "covers_question": true,
+    "critical_error": false,
+    "duplicate": false,
+    "evidence": "Ограничение передачи сопоставлено с объёмом вычислений и скоростью банков памяти платы."
+  },
+  "GD-016": {
+    "sha256": "3fa84a7c9e2836266109883939cc37505647c34738b5686b1445b0aab68cef8a",
+    "grounded": true,
+    "useful": true,
+    "covers_question": true,
+    "critical_error": false,
+    "duplicate": false,
+    "evidence": "Два самостоятельных примера CPU с GPU и CPU с ПЛИС. Есть лишнее третье пояснение."
+  }
+}

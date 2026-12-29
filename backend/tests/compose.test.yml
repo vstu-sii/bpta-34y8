@@ -1,0 +1,60 @@
+name: bpta-contract-test
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: fixture
+      POSTGRES_DB: bpta_browser
+      POSTGRES_PASSWORD: ${BPTA_TEST_PASSWORD:?use scripts/check-lab3.py}
+    volumes: [test_data:/var/lib/postgresql/data]
+    networks: [test_db]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "fixture", "-d", "bpta_browser"]
+      interval: 2s
+  fixture:
+    build: &build
+      context: ../..
+      dockerfile: backend/Dockerfile
+    command: ["python", "-m", "uvicorn","backend.tests.contract_service:app","--host","0.0.0.0"]
+    networks:
+      test_ai:
+        aliases: [ai-service-local]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/openapi.json')"]
+      interval: 2s
+  app:
+    build: *build
+    networks: [test_db, test_ai, test_web]
+    environment:
+      SERVICE_TOKEN: fixture
+      APP_MODE: local
+      BPTA_TEST_RUN: ${BPTA_TEST_RUN}
+      PGHOST: db
+      PGUSER: fixture
+      PGPASSWORD: ${BPTA_TEST_PASSWORD}
+      PGDATABASE: bpta_browser
+      PUBLIC_ORIGIN: http://localhost:${BPTA_TEST_PORT:?test port required}
+    depends_on:
+      db: {condition: service_healthy}
+      fixture: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"]
+      interval: 2s
+  web:
+    image: caddy:2-alpine
+    ports: ["127.0.0.1:${BPTA_TEST_PORT}:80"]
+    volumes:
+      - ../../frontend/app:/srv:ro
+      - ../../frontend/Caddyfile:/etc/caddy/Caddyfile:ro
+    networks: [test_web]
+    depends_on:
+      app: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8081/health"]
+      interval: 2s
+networks:
+  test_db: {internal: true}
+  test_ai: {internal: true}
+  test_web:
+volumes:
+  test_data:
