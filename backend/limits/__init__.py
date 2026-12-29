@@ -26,7 +26,7 @@ def reserve(owner, calls, *, grading=False):
         ).fetchone()
         cheap = grading and (row["tokens"] * 5 >= cap * 4 or row["tokens"] + cost > cap)
         charge = 0 if cheap else cost
-        if row["requests"] >= maximum or row["tokens"] + charge > cap:
+        if row["requests"] >= maximum or (charge and row["tokens"] + charge > cap):
             event("limit")
             raise HTTPException(429, "Дневной лимит AI. Повторите после 00:00 UTC.")
         db.execute(

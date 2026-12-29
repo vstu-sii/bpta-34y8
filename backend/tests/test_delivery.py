@@ -43,7 +43,16 @@ def client(monkeypatch):
 
 @pytest.mark.parametrize(
     "scenario",
-    ["dispute", "dispute_feedback", "queue", "timeout", "ai", "low", "partial"],
+    [
+        "dispute",
+        "dispute_feedback",
+        "queue",
+        "timeout",
+        "ai",
+        "low",
+        "partial",
+        "cheap",
+    ],
 )
 def test_cycle(client, monkeypatch, scenario):
     remote = str(uuid.uuid4())
@@ -204,8 +213,14 @@ def test_cycle(client, monkeypatch, scenario):
     assert state()["session"]["paused"]
     act("resume", card=cid)
     assert "reference_answer" not in state()["session"]
-    act("answer", card=cid, answer="text")
+    if scenario == "cheap":
+        monkeypatch.setenv("DAILY_TOKENS", "0")
+    answer_key = uuid.uuid4()
+    act("answer", answer_key, card=cid, answer="text")
+    act("answer", answer_key, card=cid, answer="text")
     a = state()["session"]["attempt"]
+    if scenario == "cheap":
+        assert a["mandatory"] and a["evaluation"]["usage"]["total_tokens"] == 0
     assert bool(a["evaluation"]) == (scenario != "timeout")
     args = {"card": cid, "attempt": a["id"]}
     if scenario.startswith("dispute"):
@@ -262,7 +277,7 @@ def test_cycle(client, monkeypatch, scenario):
         act("answer", card=cid, answer="new answer")
         args["attempt"] = state()["session"]["attempt"]["id"]
         assert args["attempt"] != a["id"]
-    if scenario in ("timeout", "low"):
+    if scenario in ("timeout", "low", "cheap"):
         act("dispute", status=409, **args)
         act("next", status=422, **args)
         args["grade"] = "correct"
