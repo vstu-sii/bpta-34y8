@@ -144,12 +144,29 @@ def act(db, d, s, progress, due, p, mode):
             "source_fragment": c["source_quote"],
             "student_answer": a["answer"],
         }
+        from backend import limits
+        from backend.observability import event
+
+        owner = db.execute(
+            "select student_id from document where id=%s", (d,)
+        ).fetchone()["student_id"]
         try:
-            e = agent.call(
-                mode, "answers/evaluate", "AnswerEvaluation", body, attempt_id=a["id"]
+            cheap = limits.reserve(owner, 2, grading=True)
+            e = (
+                limits.lexical(body)
+                if cheap
+                else agent.call(
+                    mode,
+                    "answers/evaluate",
+                    "AnswerEvaluation",
+                    body,
+                    attempt_id=a["id"],
+                )
             )
         except (ValueError, httpx.HTTPError, KeyError):
+            event("error", attempt_id=a["id"])
             return
+        event("tokens", e["usage"]["total_tokens"], attempt_id=a["id"])
         db.execute("update attempt set evaluation=%s where id=%s", (Jsonb(e), a["id"]))
         return
     if p.action == "dispute":

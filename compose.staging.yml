@@ -1,0 +1,17 @@
+services:
+  web:
+    ports: !override ["127.0.0.1:18080:80"]
+  app:
+    environment:
+      PUBLIC_ORIGIN: http://localhost:18080
+      DAILY_REQUESTS: ${STAGE_REQUESTS:-20}
+      DAILY_TOKENS: ${STAGE_TOKENS:-65536}
+  dashboard:
+    ports: !override ["127.0.0.1:13030:3000"]
+  langfuse:
+    environment:
+      NEXTAUTH_URL: http://localhost:13030
+  grafana:
+    ports: !override ["127.0.0.1:13000:3000"]
+    environment:
+      TRACE_PORT: "13030"

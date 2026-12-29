@@ -12,7 +12,7 @@ from fastapi.responses import JSONResponse
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, ConfigDict, Field
 
-from backend import agent, study
+from backend import agent, guards, observability, study
 from backend.materials import normalize, parse, require
 from backend.models.db import connect, migrate
 
@@ -26,11 +26,15 @@ OPTIONS = [ANSWER, "Модель использует сведения.", "Не 
 @asynccontextmanager
 async def lifespan(app):
     migrate()
+    metrics = observability.serve()
     stop = threading.Event()
     thread = threading.Thread(target=agent.worker, args=(stop, DEMO), daemon=True)
     thread.start()
     yield
     stop.set()
+    if metrics:
+        metrics.shutdown()
+        metrics.server_close()
     thread.join(3)
 
 
@@ -39,14 +43,18 @@ app = FastAPI(lifespan=lifespan)
 
 @app.middleware("http")
 async def protect(req: Request, call_next):
+    observability.event("http")
     if req.url.path != "/health":
         if req.headers.get("host") != urlsplit(ORIGIN).netloc or (
             req.method != "GET" and req.headers.get("origin") != ORIGIN
         ):
+            observability.event("guard")
             return JSONResponse({"detail": "Недопустимый источник."}, 403)
         if int(req.headers.get("content-length", "0")) > 10600000:
             return JSONResponse({"detail": "Файл слишком большой."}, 413)
     res = await call_next(req)
+    if res.status_code >= 400:
+        observability.event("error", status=res.status_code)
     res.headers["Cache-Control"] = "no-store"
     return res
 
@@ -398,7 +406,7 @@ def action(
         if old:
             require(old["digest"] == digest, "Ключ уже использован.")
             return old["response"]
-        require(p.document == (d["id"] if d else None))
+        guards.authorize(u, d, p)
         execute(db, u, d, p, idempotency_key)
         out = {"ok": True}
         db.execute(

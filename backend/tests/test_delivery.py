@@ -298,3 +298,41 @@ def test_demo(client, monkeypatch):
         client.post("/api/materials", headers={"Origin": "https://other"}).status_code
         == 403
     )
+
+
+def test_daily(client, monkeypatch):
+    from concurrent.futures import ThreadPoolExecutor
+    from types import SimpleNamespace
+
+    from backend import guards, limits
+    from backend.observability import counts
+
+    owner = uuid.uuid4()
+    monkeypatch.setenv("DAILY_TOKENS", "32768")
+    monkeypatch.setenv("DAILY_REQUESTS", "3")
+
+    def submit(_):
+        try:
+            limits.reserve(owner, 1)
+            return 200
+        except HTTPException as exc:
+            return exc.status_code
+
+    with ThreadPoolExecutor(4) as pool:
+        assert sorted(pool.map(submit, range(4))) == [200, 200, 429, 429]
+    assert limits.reserve(owner, 2, grading=True)
+    assert submit(0) == 429
+    assert not limits.reserve(uuid.uuid4(), 1)
+    assert counts["limit"] >= 3
+    result = limits.lexical({"student_answer": "abc", "reference_answer": "abc"})
+    assert agent.valid("AnswerEvaluation", result) and result["requires_self_check"]
+    with pytest.raises(ValueError):
+        guards.inference("local", "../action", "JobAccepted")
+    with pytest.raises(HTTPException):
+        guards.authorize(
+            {"id": owner},
+            {"id": 1, "student_id": uuid.uuid4()},
+            SimpleNamespace(document=1, action="delete"),
+        )
+    with pytest.raises(ValueError):
+        main.Command(action="accept", admin=True)

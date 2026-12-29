@@ -1,0 +1,64 @@
+services:
+  app:
+    image: bpta-app:${RELEASE:?release}
+    networks: [metrics]
+    environment:
+      APP_MODE: local
+      OBSERVE: "1"
+      DAILY_TOKENS: ${DAILY_TOKENS:-1000000}
+      DAILY_REQUESTS: ${DAILY_REQUESTS:-100}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?password}
+      SERVICE_TOKEN: ${SERVICE_TOKEN:?token}
+  agent-local:
+    image: bpta-ai:${RELEASE:?release}
+    networks:
+      metrics:
+    environment:
+      OBSERVE: "1"
+      LANGFUSE_PUBLIC_KEY: ${LANGFUSE_PUBLIC_KEY:?key}
+      LANGFUSE_SECRET_KEY: ${LANGFUSE_SECRET_KEY:?key}
+  langfuse:
+    environment:
+      NEXTAUTH_SECRET: ${NEXTAUTH_SECRET:?secret}
+      SALT: ${SALT:?salt}
+      LANGFUSE_INIT_USER_EMAIL: ${TRACE_EMAIL:?email}
+      LANGFUSE_INIT_USER_PASSWORD: ${TRACE_LOGIN:?password}
+  trace-db:
+    environment:
+      POSTGRES_PASSWORD: ${TRACE_PASSWORD:?password}
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    networks: [metrics]
+    volumes:
+      - ./monitoring/prometheus:/etc/prometheus:ro
+      - series:/prometheus
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:9090/-/ready"]
+      interval: 5s
+  loki:
+    image: grafana/loki:3.5.3
+    networks: [metrics]
+    volumes: [logs:/loki, ./monitoring/loki.yml:/etc/loki/bpta.yml:ro]
+    command: ["-config.file=/etc/loki/bpta.yml"]
+  grafana:
+    image: grafana/grafana:12.1.1
+    networks: [metrics, frontend]
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:?password}
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+      TRACE_PORT: "3030"
+    volumes:
+      - ./monitoring/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/dashboards:/var/lib/bpta:ro
+      - grafana_data:/var/lib/grafana
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 5s
+networks:
+  metrics: {internal: true}
+volumes:
+  series:
+  logs:
+  grafana_data:

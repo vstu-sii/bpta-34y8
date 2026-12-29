@@ -1,0 +1,13 @@
+groups:
+  - name: budget
+    rules:
+      - alert: BudgetSpike
+        expr: increase(bpta_reserved_total[5m]) > 50000 or increase(bpta_limit_total[5m]) > 0 or increase(bpta_tokens_total[5m]) > 25000
+        labels: {severity: warning}
+        annotations:
+          summary: "БПТА. Аномальный расход или отказ по лимиту за 5 минут"
+      - alert: TelemetryDown
+        expr: up == 0 or increase(bpta_dropped_total[5m]) > 0
+        for: 15s
+        annotations:
+          summary: "Потеря телеметрии БПТА"

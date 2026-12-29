@@ -8,6 +8,8 @@ from pathlib import Path
 
 from langfuse import Langfuse
 
+from backend.observability import event as emit
+
 STORE = Path(os.getenv("JOB_STORE", "/jobs"))
 
 
@@ -18,6 +20,23 @@ def sdk():
 
 
 def record(event, messages, output):
+    emit(
+        "llm",
+        service="agent",
+        **{
+            k: event.get(k)
+            for k in (
+                "trace_id",
+                "job_id",
+                "attempt_id",
+                "operation",
+                "latency_ms",
+                "prompt_tokens",
+                "completion_tokens",
+                "error",
+            )
+        },
+    )
     try:
         with (STORE / "metrics.jsonl").open("a", encoding="utf8") as f:
             print(json.dumps(event, ensure_ascii=False), file=f)

@@ -1,0 +1,184 @@
+{
+  "title": "БПТА · эксплуатация",
+  "uid": "bpta",
+  "schemaVersion": 39,
+  "refresh": "5s",
+  "time": {
+    "from": "now-30m",
+    "to": "now"
+  },
+  "panels": [
+    {
+      "id": 1,
+      "title": "HTTP за 5 минут",
+      "type": "stat",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "h": 4,
+        "w": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "increase(bpta_http_total[5m])",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Ошибки за 5 минут",
+      "type": "stat",
+      "gridPos": {
+        "x": 6,
+        "y": 0,
+        "h": 4,
+        "w": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "increase(bpta_error_total[5m])",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Сработавшие алерты",
+      "type": "stat",
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "h": 4,
+        "w": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(ALERTS{alertstate=\"firing\"}) or vector(0)",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "Доступные цели",
+      "type": "stat",
+      "gridPos": {
+        "x": 18,
+        "y": 0,
+        "h": 4,
+        "w": 6
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "sum(up)",
+          "instant": true
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Токены за 5 минут",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "h": 7,
+        "w": 12
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "increase({__name__=~\"bpta_(tokens|reserved)_total\"}[5m])"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Отказы и экономный режим",
+      "type": "timeseries",
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "h": 7,
+        "w": 12
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prom"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "increase({__name__=~\"bpta_(limit|guard|fallback)_total\"}[5m])"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Журнал приложения",
+      "type": "logs",
+      "gridPos": {
+        "x": 0,
+        "y": 11,
+        "h": 10,
+        "w": 12
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{service=\"app\"} | json"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Трассы Qwen · открыть Langfuse в деталях строки",
+      "type": "logs",
+      "gridPos": {
+        "x": 12,
+        "y": 11,
+        "h": 10,
+        "w": 12
+      },
+      "datasource": {
+        "type": "loki",
+        "uid": "loki"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "expr": "{service=\"agent\",event=\"llm\"} | json"
+        }
+      ]
+    }
+  ]
+}

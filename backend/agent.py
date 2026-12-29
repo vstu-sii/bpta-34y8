@@ -7,8 +7,10 @@ import yaml
 from jsonschema import Draft202012Validator, FormatChecker
 from psycopg.types.json import Jsonb
 
+from backend import guards, limits
 from backend.materials import normalize, require
 from backend.models.db import connect
+from backend.observability import event
 
 contract = yaml.safe_load(Path("api/openapi.yaml").read_text("utf8"))
 
@@ -22,6 +24,7 @@ def valid(kind, value):
 
 
 def call(mode, path, kind, body=None, *, attempt_id=None):
+    guards.inference(mode, path, kind)
     host = "ai-service-local"
     token = os.environ["SERVICE_TOKEN"]
     if not token:
@@ -112,8 +115,13 @@ def generate(db, d, mode, key, target):
         "Материал не соответствует контракту AI.",
         422,
     )
+    owner = db.execute("select student_id from document where id=%s", (d,)).fetchone()[
+        "student_id"
+    ]
+    limits.reserve(owner, len(chunks) * max(1, len(body["exam_questions"])))
     try:
         remote = call(mode, "card-generation-jobs", "JobAccepted", body)["job_id"]
+        event("submitted", job_id=remote)
     except (httpx.HTTPError, ValueError, KeyError):
         remote = None
     db.execute(
@@ -218,6 +226,8 @@ def poll(db, j):
         return
     if r["status"] in ("completed", "partial"):
         ingest(db, j, r)
+    if r["status"] not in ("queued", "running"):
+        event("tokens", r["usage"]["total_tokens"], job_id=j["remote_id"])
     r.pop("cards", None)
     r.pop("invalid_count", None)
     db.execute(
