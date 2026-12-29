@@ -1,0 +1,8 @@
+{
+  "version": "2.1.0",
+  "cases": 45,
+  "base": "manifest.json",
+  "extension": "extension.jsonl",
+  "sha256": "e7324ec5c05baf35b48c3637a00d60485efca456e7791f7d20338febb988c234",
+  "review": "quality_proposed"
+}
