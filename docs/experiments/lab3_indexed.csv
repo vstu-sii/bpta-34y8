@@ -1,0 +1,5 @@
+case_id,chunk_id,request_id,trace_id,operation,model,prompt_version,retry,start,prompt_tokens,completion_tokens,error,latency_ms,end,provider,scenario_ms,expected,actual,self_check,repair_attempt
+GD-002,1,5765995d-e8f9-4391-ae31-79c16d2a92ae,483a836f92e742f88c55e195eb7bbcf7,cards,Qwen3-4B-Instruct-2507,cards-v4,0,2026-12-28T19:44:18.791784+00:00,873,184,,19568,2026-12-28T19:44:38.359214+00:00,llama.cpp,19635,short_qa,summary,,
+GD-004,1,7e374647-97c8-4e9e-85b4-bf0979d09a68,62e701f6d3aa4d908d4e32835d963080,cards,Qwen3-4B-Instruct-2507,cards-v4,0,2026-12-28T19:44:38.387563+00:00,924,230,,22248,2026-12-28T19:45:00.632468+00:00,llama.cpp,22267,summary,summary,,
+GD-009,1,f16be071-9b81-4782-b94c-590b304a4d74,fc1739c1002c4e2d9a7ede0c3de92fc3,cards,Qwen3-4B-Instruct-2507,cards-v4,0,2026-12-28T19:45:00.647888+00:00,523,155,,13897,2026-12-28T19:45:14.544545+00:00,llama.cpp,13912,formula,formula,,
+GD-018,1,d11f5663-4706-4e3a-bb46-aa558ef2b2d5,0edfe72600ee47ffbdcc01b7062a254b,cards,Qwen3-4B-Instruct-2507,cards-v4,0,2026-12-28T19:45:14.561411+00:00,712,5,,5004,2026-12-28T19:45:19.564901+00:00,llama.cpp,5022,abstain,abstain,,

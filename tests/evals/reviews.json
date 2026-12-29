@@ -1,0 +1,128 @@
+{
+  "GD-001": {
+    "sha256": "08aacf433ee3313e41e21b326c027a12a44b9dc223dddb8ab3f27bb3cb54caa2",
+    "grounded": false,
+    "useful": false,
+    "covers_question": false,
+    "critical_error": true,
+    "duplicate": false,
+    "evidence": "Верный контраст архитектур, но «только» превращает пример про узлы одного типа в исключительное правило."
+  },
+  "GD-002": {
+    "sha256": "63632ccabe397286d0db378d2353d20c75cf80f87f44b58785f7449c25a388a9",
+    "grounded": false,
+    "useful": false,
+    "covers_question": false,
+    "critical_error": true,
+    "duplicate": false,
+    "evidence": "В цитате «может не требовать», в ответе «не требует». Утрачено условие."
+  },
+  "GD-003": {
+    "sha256": "f6c7285ca08e67b752975621c958ef30f32c73966dd024d96c71c9e39c4cf818",
+    "grounded": false,
+    "useful": false,
+    "covers_question": false,
+    "critical_error": false,
+    "duplicate": false,
+    "evidence": "Порядок RAT верен. Погрешности есть далее в тексте, но не в выделенной цитате."
+  },
+  "GD-004": {
+    "sha256": "b5b864d1460927d8108c8d9b422abd646bbaad8c0f13c95515c49b0192349913",
+    "grounded": true,
+    "useful": true,
+    "covers_question": false,
+    "critical_error": false,
+    "duplicate": false,
+    "evidence": "Стратегия и отображение до кода подтверждены. Пропущены схемотехника и трудоёмкость отладки."
+  },
+  "GD-005": {
+    "sha256": "055ff0a0bba9c874be242637e46d7e7af98c3fde47f73c794b9b6cd06723426a",
+    "grounded": true,
+    "useful": true,
+    "covers_question": true,
+    "critical_error": false,
+    "duplicate": false,
+    "evidence": "Приведены все механизмы со стр. 11, включая конвейер и снижение накладных расходов."
+  },
+  "GD-006": {
+    "sha256": "f4a0b46afa5e9323a9aa4d64d2c9e2aaa500170c6dad9426f52aede57a6bcc63",
+    "grounded": false,
+    "useful": false,
+    "covers_question": false,
+    "critical_error": false,
+    "duplicate": false,
+    "evidence": "Различие HDL и HLS и окружение названы. Обещание ускорения разработки не обосновано цитатой."
+  },
+  "GD-007": {
+    "sha256": "8e3db0e0daa57dc2b35b3ad08abc5fd8788282b880921b8888e3b2db4be63802",
+    "grounded": true,
+    "useful": true,
+    "covers_question": true,
+    "critical_error": false,
+    "duplicate": false,
+    "evidence": "Чтение из сопроцессора плюс запись в него, направления верны. Тип summary вместо formula."
+  },
+  "GD-008": {
+    "sha256": "4901955462fc4e1a9bdb165f3c8d44989e4974220f7da2b5b1a8ea4927115064",
+    "grounded": true,
+    "useful": true,
+    "covers_question": false,
+    "critical_error": false,
+    "duplicate": false,
+    "evidence": "Формула и переменные подтверждены, пропущены размерность результата и расчёт 50 мкс."
+  },
+  "GD-009": {
+    "sha256": "c059e0e5c1aa792c932becce73b631a21a7998ae88b54e12d8596087ae635101",
+    "grounded": true,
+    "useful": true,
+    "covers_question": false,
+    "critical_error": false,
+    "duplicate": false,
+    "evidence": "Формула верна, но ни цитата, ни ответ не показывают режим без перекрытия."
+  },
+  "GD-011": {
+    "sha256": "d8792f9824bcd428ccc925875061a952e660b4dd11d8184c7bf88d4e2e5010db",
+    "grounded": true,
+    "useful": true,
+    "covers_question": true,
+    "critical_error": false,
+    "duplicate": true,
+    "evidence": "Специализация, параллелизм и конвейер подтверждены. Повторяет GD-005 по смыслу."
+  },
+  "GD-013": {
+    "sha256": "1954f8c11a6472d6e71de7d6e15e13b88c4309235a6b123f202ff9f65e102b95",
+    "grounded": false,
+    "useful": false,
+    "covers_question": false,
+    "critical_error": false,
+    "duplicate": false,
+    "evidence": "Встроенный процессор и язык высокого уровня названы. Повышение гибкости в цитате не установлено."
+  },
+  "GD-014": {
+    "sha256": "37004a63bb832d33d20eea1da69d396c1680734046e307b271dbbd736472c870",
+    "grounded": false,
+    "useful": false,
+    "covers_question": false,
+    "critical_error": true,
+    "duplicate": false,
+    "evidence": "Сравнение ресурсов есть, AES отсутствует в цитате. Худший результат одного теста обобщён."
+  },
+  "GD-015": {
+    "sha256": "28b2c7e2892f91a47ce2b25f4ee5509a88f3f74203efc732a1af9d85c025cf30",
+    "grounded": true,
+    "useful": true,
+    "covers_question": true,
+    "critical_error": false,
+    "duplicate": false,
+    "evidence": "В повторённом фрагменте есть и малая передача, и быстрые локальные банки памяти."
+  },
+  "GD-016": {
+    "sha256": "9bd0d5293074f4b81234c7dc7bbcb03770579d1e42b4c242c02fc47d444c0f20",
+    "grounded": true,
+    "useful": true,
+    "covers_question": false,
+    "critical_error": false,
+    "duplicate": false,
+    "evidence": "Компоненты перечислены, но не показаны две отдельные пары с CPU."
+  }
+}
