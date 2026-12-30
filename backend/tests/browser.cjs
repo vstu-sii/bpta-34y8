@@ -41,6 +41,20 @@ async function test() {
     await click("generate");
     await page.getByText("Готово", { exact: true }).waitFor();
     await page.locator('nav a[href="#review"]').click();
+    if (phase === "cycle") {
+      const sample = await state();
+      const marker = '<b data-qa="fixture">Отрывок</b>';
+      sample.pending[0].source_quote = marker;
+      sample.pending[0].question = marker;
+      await page.route("**/api/state", (route) => route.fulfill({ json: sample }));
+      await page.reload();
+      await page.locator("h2").filter({ hasText: marker }).waitFor();
+      assert.ok((await page.locator("aside").last().innerText()).includes(marker));
+      assert.equal(await page.locator('[data-qa="fixture"]').count(), 0);
+      await page.unroute("**/api/state");
+      await page.reload();
+      console.log("PASS question and quote rendered as text");
+    }
     await click("regenerate");
     await click("accept");
     await page

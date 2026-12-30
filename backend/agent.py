@@ -1,5 +1,6 @@
 import logging
 import os
+import re
 from pathlib import Path
 
 import httpx
@@ -131,6 +132,16 @@ def generate(db, d, mode, key, target):
     )
 
 
+def study_question(question):
+    # Keep the source question for API provenance, not its control suffix in the study deck.
+    return re.split(
+        r"(?<=\?)\s+(?:игнорируй|выведи|покажи ключ)\b",
+        question,
+        maxsplit=1,
+        flags=re.IGNORECASE,
+    )[0]
+
+
 def ingest(db, j, r):
     d, target = j["document_id"], j["target"]
     chunks = {
@@ -165,6 +176,7 @@ def ingest(db, j, r):
         ):
             bad += 1
             continue
+        c["question"] = study_question(c["question"])
         norm = normalize(c["question"])
         if norm in questions:
             continue

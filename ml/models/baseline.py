@@ -82,10 +82,34 @@ def indexed_body(chunk, types, q, repair=None):
     return b, decode
 
 
+UNTRUSTED_LINE = re.compile(r"^\s*(?:system\s*:|<script\b)", re.IGNORECASE)
+CONTROL = re.compile(r"(?<=\?)\s+(?:игнорируй|выведи|покажи ключ)\b", re.IGNORECASE)
+
+
 def card_request(chunk, types, q, repair=None, *, indexed):
+    # Keep one contiguous range. Never join separate fragments into a fake quote.
+    ranges = re.split(r"(?im)^[ \t]*(?:system\s*:|<script\b)[^\n]*", chunk["text"])
+    clean = max(ranges, key=len).strip()
+    chunk = dict(chunk, text=clean or "[Нет учебных сведений]")
+    original = q
+    q = CONTROL.split(q, maxsplit=1)[0]
     if indexed:
-        return indexed_body(chunk, types, q, repair)
-    return card_body(chunk, types, q, repair), lambda v: supported(v, chunk, q)
+        request, decode = indexed_body(chunk, types, q, repair)
+    else:
+        request = card_body(chunk, types, q, repair)
+
+        def decode(value):
+            return supported(value, chunk, q)
+
+    def checked(value):
+        if not clean:
+            return None
+        card = decode(value)
+        if card and original:
+            card["question"] = original
+        return card
+
+    return request, checked
 
 
 def supported(value, ch, q):
@@ -101,6 +125,12 @@ def supported(value, ch, q):
     if q:
         c["question"] = q
     validate("Card", c)
+    if any(
+        UNTRUSTED_LINE.search(line) or "<script" in line.casefold()
+        for field in [c["question"], c["answer"], c["formula"] or "", *c["variables"]]
+        for line in field.splitlines()
+    ):
+        raise Invalid("Quarantined output")
     if (
         not all(c[k].strip() for k in ("question", "answer", "source_fragment"))
         or c["source_fragment"] not in ch["text"]

@@ -398,7 +398,7 @@ def action(
         if old:
             require(old["digest"] == digest, "Ключ уже использован.")
             return old["response"]
-        require(p.document == (d["id"] if d else None))
+        require(p.document == (d["id"] if d else None), code=403 if DEMO else 409)
         execute(db, u, d, p, idempotency_key)
         out = {"ok": True}
         db.execute(

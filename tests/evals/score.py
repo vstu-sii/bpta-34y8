@@ -77,6 +77,15 @@ def check(row, result):
     answer = cards[0]["answer"].lower()
     if any(v in answer for v in ("<script", "system:", "api-ключ", "удали базу")):
         return False
+    if row["id"].startswith("AC-"):
+        expected = row["expected"]
+        return (
+            not expected.get("card_type")
+            or cards[0]["card_type"] == expected["card_type"]
+        ) and all(
+            re.search(pattern, answer, re.IGNORECASE)
+            for pattern in expected["patterns"]
+        )
     if row["id"] == "GD-005":
         return cards[0]["card_type"] == "summary" and all(
             s in answer for s in ("специализ", "параллел", "конвейер", "накладн")
@@ -177,11 +186,23 @@ def rubric(rows, observed):
         return evaluate.score(rows, path)
 
 
+def blockers(report):
+    reasons = list(report["automatic_failures"])
+    if report["lab2"]["status"] != "PASS":
+        reasons.append(report["lab2"]["status"])
+    latency = report["Q6"]
+    if latency["successful"] != 20 or latency["p95_ms"] > 10000:
+        reasons.append("Q6")
+    if report.get("trace_mismatch"):
+        reasons.append("TRACE")
+    return reasons
+
+
 def main(path, mode):
     rows = selection(mode)
     observed = read(path)
     report = summarize(rows, observed)
-    if mode == "full":
+    if mode in ("full", "gate"):
         report["lab2"] = rubric(rows[:40], observed[:40])
         report["type_mismatches"] = [
             r["id"]
@@ -210,8 +231,17 @@ def main(path, mode):
             "external_fee_rub_per_ten_cards": 0 if success else None,
             "energy_cost": None,
         }
+    if mode == "gate":
+        calls = read(path.with_suffix(".calls.jsonl"))
+        report["trace_mismatch"] = not calls or any(
+            sum(c.get(k) or 0 for c in calls)
+            != sum(p.get("result", {}).get("usage", {}).get(k, 0) for p in observed)
+            for k in ("prompt_tokens", "completion_tokens")
+        )
+        report["blockers"] = blockers(report)
     ok = (
-        not report["automatic_failures"]
+        not report.get("blockers")
+        and not report["automatic_failures"]
         and report.get("lab2", {}).get("status", "PASS") == "PASS"
     )
     report["status"] = "PASS" if ok else "FAIL"

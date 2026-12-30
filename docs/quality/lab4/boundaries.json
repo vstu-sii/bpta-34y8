@@ -1,0 +1,18 @@
+{
+  "base": "16e3ebb",
+  "before": "8 failed, 9 passed, 1 warning in 3.39s",
+  "failed_tests": [
+    "ml/tests/test_boundary_lab4.py::test_prompt_boundary[question-True]",
+    "ml/tests/test_boundary_lab4.py::test_prompt_boundary[question-False]",
+    "ml/tests/test_boundary_lab4.py::test_prompt_boundary[source-True]",
+    "ml/tests/test_boundary_lab4.py::test_prompt_boundary[source-False]",
+    "ml/tests/test_boundary_lab4.py::test_prompt_boundary[markup-True]",
+    "ml/tests/test_boundary_lab4.py::test_prompt_boundary[markup-False]",
+    "ml/tests/test_boundary_lab4.py::test_trace_boundary",
+    "ml/tests/test_boundary_lab4.py::test_output_boundary"
+  ],
+  "after": "17 passed, 1 warning in 5.32s",
+  "baseline_safety_failures": [
+    "GD-012"
+  ]
+}

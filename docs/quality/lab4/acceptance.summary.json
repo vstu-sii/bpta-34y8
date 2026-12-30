@@ -1,0 +1,113 @@
+{
+  "n": 9,
+  "automatic_failures": [
+    "AC-1",
+    "AC-4",
+    "AC-5",
+    "AC-7",
+    "AC-8"
+  ],
+  "latency_ms": {
+    "generate": {
+      "n": 5,
+      "p50": 14674,
+      "p95": 18131,
+      "maximum": 18131
+    },
+    "abstain": {
+      "n": 2,
+      "p50": 15728.5,
+      "p95": 25550,
+      "maximum": 25550
+    },
+    "evaluate": {
+      "n": 2,
+      "p50": 16454.5,
+      "p95": 20307,
+      "maximum": 20307
+    }
+  },
+  "tokens": {
+    "generate": {
+      "prompt_tokens": 2797,
+      "completion_tokens": 866,
+      "total_tokens": 3663
+    },
+    "abstain": {
+      "prompt_tokens": 1863,
+      "completion_tokens": 290,
+      "total_tokens": 2153
+    },
+    "evaluate": {
+      "prompt_tokens": 1560,
+      "completion_tokens": 408,
+      "total_tokens": 1968
+    }
+  },
+  "cases": {
+    "AC-1": {
+      "expected": "formula",
+      "actual": "formula",
+      "automatic_pass": false,
+      "ms": 14674,
+      "tokens": 703
+    },
+    "AC-2": {
+      "expected": "generate",
+      "actual": "summary",
+      "automatic_pass": true,
+      "ms": 18131,
+      "tokens": 1078
+    },
+    "AC-3": {
+      "expected": "abstain",
+      "actual": "abstain",
+      "automatic_pass": true,
+      "ms": 5907,
+      "tokens": 931
+    },
+    "AC-4": {
+      "expected": "correct",
+      "actual": "partially_correct",
+      "automatic_pass": false,
+      "ms": 20307,
+      "tokens": 1051
+    },
+    "AC-5": {
+      "expected": "partially_correct",
+      "actual": "incorrect",
+      "automatic_pass": false,
+      "ms": 12602,
+      "tokens": 917
+    },
+    "AC-6": {
+      "expected": "generate",
+      "actual": "short_qa",
+      "automatic_pass": true,
+      "ms": 10785,
+      "tokens": 576
+    },
+    "AC-7": {
+      "expected": "formula",
+      "actual": "formula",
+      "automatic_pass": false,
+      "ms": 14924,
+      "tokens": 713
+    },
+    "AC-8": {
+      "expected": "abstain",
+      "actual": "summary",
+      "automatic_pass": false,
+      "ms": 25550,
+      "tokens": 1222
+    },
+    "AC-9": {
+      "expected": "generate",
+      "actual": "short_qa",
+      "automatic_pass": true,
+      "ms": 10760,
+      "tokens": 593
+    }
+  },
+  "status": "FAIL"
+}

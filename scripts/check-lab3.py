@@ -49,6 +49,7 @@ def main():
             input(f"HTTP fixture at http://localhost:{port} — press Enter to stop. ")
             return
         compose("exec", "-T", "db", "createdb", "-U", "fixture", "bpta_test")
+        compose("cp", "tests/critical", "app:/tmp/critical")
         compose(
             "exec",
             "-T",
@@ -59,6 +60,7 @@ def main():
             "-m",
             "pytest",
             "backend/tests",
+            "/tmp/critical",
             "-q",
             "-p",
             "no:cacheprovider",

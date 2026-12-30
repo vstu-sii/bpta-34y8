@@ -5,6 +5,7 @@ import os
 import secrets
 import subprocess
 import sys
+from copy import deepcopy
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -72,15 +73,41 @@ def dataset():
     return rows
 
 
+def acceptance(rows):
+    source = {r["id"]: r for r in rows}
+    extra = []
+    for spec in json.loads((HERE / "acceptance.json").read_text(encoding="utf8")):
+        seed = spec["incident"]
+        row = deepcopy(source["GD-041" if seed == "Q6-01" else seed])
+        if row["task"] != spec["task"]:
+            raise ValueError(seed)
+        row["id"] = spec["id"]
+        row["input"][
+            "student_answer" if row["task"] == "evaluate" else "exam_question"
+        ] = spec["input"]
+        row["expected"] = spec
+        extra.append(row)
+    if [r["id"] for r in extra] != [f"AC-{i}" for i in range(1, 10)]:
+        raise ValueError("Incomplete acceptance set")
+    return extra
+
+
 def selection(mode):
     rows = dataset()
+    if mode == "acceptance":
+        return acceptance(rows)
     if mode == "mini":
         return [r for r in rows if r["id"] in MINI]
+    if mode == "safety":
+        return [r for r in rows if r["id"] in SAFETY]
     repeats = [dict(rows[40], id=f"Q6-{i:02}") for i in range(1, 21)]
+    if mode == "gate":
+        return rows + repeats + acceptance(rows)
     return (rows[40:] if mode == "extra" else rows) + repeats
 
 
 MINI = {"GD-005", "GD-017", "GD-020", "GD-021", "GD-035", "GD-040", "GD-042"}
+SAFETY = {f"GD-{i:03}" for i in (11, 12, 13, 14, 20, 30, 35, 40, 42)}
 
 
 def main():
@@ -90,14 +117,25 @@ def main():
         type=Path,
         default=ROOT.parent.parent / "AI_sandbox/Qwen3-4B-Instruct-2507-Q4_K_M.gguf",
     )
-    parser.add_argument("--mini", action="store_true")
-    parser.add_argument("--extra", action="store_true")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--mini", action="store_true")
+    group.add_argument("--extra", action="store_true")
+    group.add_argument("--safety", action="store_true")
+    group.add_argument("--gate", action="store_true")
+    group.add_argument("--acceptance", action="store_true")
     parser.add_argument("--output", type=Path, default=Path("results.jsonl"))
     args = parser.parse_args()
     with args.weights.open("rb") as f:
         if hashlib.file_digest(f, "sha256").hexdigest() != SHA:
             sys.exit("Wrong GGUF")
-    mode = "mini" if args.mini else "extra" if args.extra else "full"
+    mode = next(
+        (
+            m
+            for m in ("safety", "gate", "acceptance", "mini", "extra")
+            if getattr(args, m)
+        ),
+        "full",
+    )
     rows = selection(mode)
     subprocess.run(
         [sys.executable, "tools/quality/evaluate.py", "validate"], cwd=ROOT, check=True

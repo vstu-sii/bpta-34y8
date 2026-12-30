@@ -18,6 +18,7 @@ def sdk():
 
 
 def record(event, messages, output):
+    del messages, output
     try:
         with (STORE / "metrics.jsonl").open("a", encoding="utf8") as f:
             print(json.dumps(event, ensure_ascii=False), file=f)
@@ -28,15 +29,11 @@ def record(event, messages, output):
             trace = client.trace(
                 id=event["trace_id"],
                 name=event["operation"],
-                input=messages,
-                output=output,
                 metadata=event,
             )
             trace.generation(
                 name=event["operation"],
                 model=event["model"],
-                input=messages,
-                output=output,
                 start_time=datetime.fromisoformat(event["start"]),
                 end_time=datetime.fromisoformat(event["end"]),
                 level="ERROR" if event["error"] else "DEFAULT",
