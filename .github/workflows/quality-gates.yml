@@ -1,0 +1,79 @@
+name: Quality gates
+on:
+  pull_request:
+  merge_group:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: quality-full-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  critical:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.13"}
+      - uses: actions/setup-node@v4
+        with: {node-version: "22", cache: npm}
+      - run: python -m pip install -r tools/quality/requirements.txt
+      - run: python -m unittest discover -s tools/quality -v
+      - run: python -m unittest discover -s tests/evals -v
+      - run: docker build -f ml/Dockerfile -t bpta-quality .
+      - run: docker run --rm --network none bpta-quality python -m pytest -q -p no:cacheprovider ml/tests
+      - run: npm ci --ignore-scripts
+      - run: npx playwright-core install --with-deps chromium
+      - run: python scripts/check-lab3.py
+  golden:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: tools/quality/requirements.txt
+      - run: python -m pip install -r tools/quality/requirements.txt
+      - uses: actions/cache/restore@v4
+        id: weights
+        with:
+          path: ${{ runner.temp }}/model.gguf
+          key: qwen-3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597
+      - if: steps.weights.outputs.cache-hit != 'true'
+        run: |
+          curl -fL --retry 3 --max-time 600 -o "$RUNNER_TEMP/model.gguf" \
+            https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/a06e946bb6b655725eafa393f4a9745d460374c9/Qwen3-4B-Instruct-2507-Q4_K_M.gguf
+          echo "3605803b982cb64aead44f6c1b2ae36e3acdb41d8e46c8a94c6533bc4c67e597  $RUNNER_TEMP/model.gguf" | sha256sum --check
+      - uses: actions/cache/save@v4
+        if: steps.weights.outputs.cache-hit != 'true'
+        with:
+          path: ${{ runner.temp }}/model.gguf
+          key: ${{ steps.weights.outputs.cache-primary-key }}
+      - name: Check frozen dataset, Qwen predictions, reviews, cost and latency
+        run: python tests/evals/run.py --gate --weights "$RUNNER_TEMP/model.gguf" --output gate.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: quality-evidence
+          path: |
+            gate.jsonl
+            gate.calls.jsonl
+            gate.summary.json
+          retention-days: 7
+          if-no-files-found: error
+  decision:
+    name: Quality gate
+    needs: [golden, critical]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Require both jobs
+        env:
+          GOLDEN: ${{ needs.golden.result }}
+          CRITICAL: ${{ needs.critical.result }}
+        run: test "$GOLDEN" = success && test "$CRITICAL" = success

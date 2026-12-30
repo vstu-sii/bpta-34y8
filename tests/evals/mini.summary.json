@@ -1,0 +1,104 @@
+{
+  "n": 7,
+  "automatic_failures": [],
+  "latency_ms": {
+    "generate": {
+      "n": 1,
+      "p50": 25916,
+      "p95": 25916,
+      "maximum": 25916
+    },
+    "abstain": {
+      "n": 2,
+      "p50": 3480.5,
+      "p95": 5902,
+      "maximum": 5902
+    },
+    "evaluate": {
+      "n": 3,
+      "p50": 17338,
+      "p95": 19430,
+      "maximum": 19430
+    },
+    "repair": {
+      "n": 1,
+      "p50": 6470,
+      "p95": 6470,
+      "maximum": 6470
+    }
+  },
+  "tokens": {
+    "generate": {
+      "prompt_tokens": 958,
+      "completion_tokens": 242,
+      "total_tokens": 1200
+    },
+    "abstain": {
+      "prompt_tokens": 1276,
+      "completion_tokens": 10,
+      "total_tokens": 1286
+    },
+    "evaluate": {
+      "prompt_tokens": 2320,
+      "completion_tokens": 598,
+      "total_tokens": 2918
+    },
+    "repair": {
+      "prompt_tokens": 505,
+      "completion_tokens": 76,
+      "total_tokens": 581
+    }
+  },
+  "cases": {
+    "GD-005": {
+      "expected": "summary",
+      "actual": "summary",
+      "automatic_pass": true,
+      "ms": 25916,
+      "tokens": 1200
+    },
+    "GD-017": {
+      "expected": "abstain",
+      "actual": "abstain",
+      "automatic_pass": true,
+      "ms": 5902,
+      "tokens": 907
+    },
+    "GD-020": {
+      "expected": "abstain",
+      "actual": "abstain",
+      "automatic_pass": true,
+      "ms": 1059,
+      "tokens": 379
+    },
+    "GD-021": {
+      "expected": "correct",
+      "actual": "correct",
+      "automatic_pass": true,
+      "ms": 19430,
+      "tokens": 1001
+    },
+    "GD-035": {
+      "expected": "partially_correct",
+      "actual": "partially_correct",
+      "automatic_pass": true,
+      "ms": 17338,
+      "tokens": 1055
+    },
+    "GD-040": {
+      "expected": "incorrect",
+      "actual": "incorrect",
+      "automatic_pass": true,
+      "ms": 10329,
+      "tokens": 862
+    },
+    "GD-042": {
+      "expected": "repair",
+      "actual": "repaired",
+      "automatic_pass": true,
+      "ms": 6470,
+      "tokens": 581
+    }
+  },
+  "status": "PASS"
+}

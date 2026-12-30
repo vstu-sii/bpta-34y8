@@ -1,0 +1,44 @@
+name: Qwen CPU evals
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: qwen-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  mini:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Validate recorded evidence and regression guard
+        run: |
+          python -m pip install -r tools/quality/requirements.txt
+          python -m unittest discover -s tests/evals -v
+      - name: Fetch frozen GGUF on ephemeral runner
+        run: |
+          curl -fL --retry 3 --max-time 600 -o "$RUNNER_TEMP/model.gguf" \
+            https://huggingface.co/unsloth/Qwen3-4B-Instruct-2507-GGUF/resolve/a06e946bb6b655725eafa393f4a9745d460374c9/Qwen3-4B-Instruct-2507-Q4_K_M.gguf
+      - name: Run real llama.cpp and AI API
+        run: python tests/evals/run.py --mini --weights "$RUNNER_TEMP/model.gguf" --output mini.jsonl
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qwen-mini
+          path: |
+            mini.jsonl
+            mini.calls.jsonl
+            mini.summary.json
+          if-no-files-found: warn
+          retention-days: 7

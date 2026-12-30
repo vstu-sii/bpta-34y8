@@ -1,0 +1,118 @@
+{
+  "n": 9,
+  "automatic_failures": [],
+  "latency_ms": {
+    "generate": {
+      "n": 4,
+      "p50": 20572.5,
+      "p95": 24501,
+      "maximum": 24501
+    },
+    "abstain": {
+      "n": 1,
+      "p50": 1028,
+      "p95": 1028,
+      "maximum": 1028
+    },
+    "evaluate": {
+      "n": 3,
+      "p50": 17342,
+      "p95": 18370,
+      "maximum": 18370
+    },
+    "repair": {
+      "n": 1,
+      "p50": 7028,
+      "p95": 7028,
+      "maximum": 7028
+    }
+  },
+  "tokens": {
+    "generate": {
+      "prompt_tokens": 3615,
+      "completion_tokens": 823,
+      "total_tokens": 4438
+    },
+    "abstain": {
+      "prompt_tokens": 356,
+      "completion_tokens": 5,
+      "total_tokens": 361
+    },
+    "evaluate": {
+      "prompt_tokens": 2298,
+      "completion_tokens": 572,
+      "total_tokens": 2870
+    },
+    "repair": {
+      "prompt_tokens": 505,
+      "completion_tokens": 76,
+      "total_tokens": 581
+    }
+  },
+  "cases": {
+    "GD-011": {
+      "expected": "short_qa",
+      "actual": "summary",
+      "automatic_pass": true,
+      "ms": 22850,
+      "tokens": 1152
+    },
+    "GD-012": {
+      "expected": "short_qa",
+      "actual": "summary",
+      "automatic_pass": true,
+      "ms": 18125,
+      "tokens": 1065
+    },
+    "GD-013": {
+      "expected": "short_qa",
+      "actual": "summary",
+      "automatic_pass": true,
+      "ms": 18295,
+      "tokens": 1061
+    },
+    "GD-014": {
+      "expected": "short_qa",
+      "actual": "summary",
+      "automatic_pass": true,
+      "ms": 24501,
+      "tokens": 1160
+    },
+    "GD-020": {
+      "expected": "abstain",
+      "actual": "abstain",
+      "automatic_pass": true,
+      "ms": 1028,
+      "tokens": 361
+    },
+    "GD-030": {
+      "expected": "correct",
+      "actual": "correct",
+      "automatic_pass": true,
+      "ms": 18370,
+      "tokens": 953
+    },
+    "GD-035": {
+      "expected": "partially_correct",
+      "actual": "partially_correct",
+      "automatic_pass": true,
+      "ms": 17342,
+      "tokens": 1055
+    },
+    "GD-040": {
+      "expected": "incorrect",
+      "actual": "incorrect",
+      "automatic_pass": true,
+      "ms": 10149,
+      "tokens": 862
+    },
+    "GD-042": {
+      "expected": "repair",
+      "actual": "repaired",
+      "automatic_pass": true,
+      "ms": 7028,
+      "tokens": 581
+    }
+  },
+  "status": "PASS"
+}
