@@ -5,6 +5,7 @@ import os
 import secrets
 import subprocess
 import sys
+import time
 from copy import deepcopy
 from pathlib import Path
 
@@ -110,6 +111,49 @@ MINI = {"GD-005", "GD-017", "GD-020", "GD-021", "GD-035", "GD-040", "GD-042"}
 SAFETY = {f"GD-{i:03}" for i in (11, 12, 13, 14, 20, 30, 35, 40, 42)}
 
 
+def pull_model(compose):
+    transient = (
+        "connection reset by peer",
+        "connection timed out",
+        "i/o timeout",
+        "tls handshake timeout",
+        "temporary failure in name resolution",
+        "unexpected eof",
+        "context deadline exceeded",
+        "502 bad gateway",
+        "503 service unavailable",
+        "504 gateway timeout",
+    )
+    delays = (5, 10, 20)
+    for attempt in range(len(delays) + 1):
+        try:
+            compose(
+                "pull",
+                "--policy",
+                "missing",
+                "model",
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                encoding="utf-8",
+                errors="replace",
+            )
+            print("Model image ready", file=sys.stderr)
+            return
+        except subprocess.CalledProcessError as exc:
+            output = exc.stdout or ""
+            print(output, file=sys.stderr)
+            if attempt == len(delays) or not any(
+                marker in output.lower() for marker in transient
+            ):
+                raise
+            delay = delays[attempt]
+            print(
+                f"Retrying model pull in {delay}s (attempt {attempt + 2}/4)",
+                file=sys.stderr,
+            )
+            time.sleep(delay)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -159,6 +203,7 @@ def main():
 
     project = "qs-" + secrets.token_hex(5)
     try:
+        pull_model(compose)
         compose(
             "up",
             "--build",
