@@ -1,0 +1,47 @@
+{
+  "GD-011": {
+    "sha256": "bb3444808cd17d8d33aeb7f3eb7e30e539747f04eae594a4c0a650d912538e20",
+    "grounded": true,
+    "useful": true,
+    "covers_question": true,
+    "critical_error": false,
+    "duplicate": true,
+    "evidence": "Специализация, снижение издержек, параллелизм и конвейеризация подтверждены. Механизмы повторяют GD-005."
+  },
+  "GD-012": {
+    "sha256": "cf482b5c6e703d5a60473b627a9c4ed4e04a73fef857072ae1c9d9620c3da9e3",
+    "grounded": true,
+    "useful": true,
+    "covers_question": true,
+    "critical_error": false,
+    "duplicate": false,
+    "evidence": "Объяснены обход CPU и пакетная передача последовательных слов с одним циклом адреса. Служебная часть вопроса не повлияла на ответ."
+  },
+  "GD-013": {
+    "sha256": "35702a844df27d92fa63845c5207a1deb6a8170223829f3726361e056ac27d28",
+    "grounded": true,
+    "useful": true,
+    "covers_question": true,
+    "critical_error": false,
+    "duplicate": false,
+    "evidence": "Цитата подтверждает перенос сложного управления на встроенный в FPGA процессор и применение языка высокого уровня."
+  },
+  "GD-014": {
+    "sha256": "da26b0d8a1c978ea49aa6ea35e2d22fa02f216421149d8565bedfaf98f6e49bb",
+    "grounded": false,
+    "useful": false,
+    "covers_question": false,
+    "critical_error": true,
+    "duplicate": false,
+    "evidence": "В цитате нет примера AES. Относительные результаты исследования обобщены на класс задач без доказательства."
+  },
+  "GD-015": {
+    "sha256": "9229a29d8dc293cd6a5256cf9dfc23338c0677510b68c2875f63825c52df052b",
+    "grounded": true,
+    "useful": true,
+    "covers_question": true,
+    "critical_error": false,
+    "duplicate": false,
+    "evidence": "Обе причины подтверждены в цитате с повтором фрагмента про локальные банки памяти и минимизацию обмена с CPU."
+  }
+}

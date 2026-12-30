@@ -1,13 +1,43 @@
 """Regression examples for the merge decision, including otherwise green inputs."""
 
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
 import unittest
 from copy import deepcopy
+from pathlib import Path
 
-from run import HERE, read, selection
+from run import HERE, ROOT, read, selection
 from score import blockers, check, summarize
 
 
 class GateTests(unittest.TestCase):
+    def test_recorded_lab4_decision(self):
+        evidence = ROOT / "docs/quality/lab4"
+        expected = json.loads(
+            (evidence / "gate.summary.json").read_text(encoding="utf8")
+        )
+        with tempfile.TemporaryDirectory() as tmp:
+            for name in ("gate.jsonl", "gate.calls.jsonl"):
+                shutil.copyfile(evidence / name, Path(tmp) / name)
+            proc = subprocess.run(
+                [sys.executable, str(HERE / "score.py"), "gate.jsonl", "gate"],
+                cwd=tmp,
+                capture_output=True,
+                check=False,
+            )
+            actual = json.loads(
+                (Path(tmp) / "gate.summary.json").read_text(encoding="utf8")
+            )
+            self.assertEqual(actual, expected)
+            self.assertEqual(actual["n"], 74)
+            self.assertFalse(actual["trace_mismatch"])
+            self.assertIn("metrics", actual["lab2"])
+            self.assertEqual(proc.returncode, 1)
+            self.assertEqual(actual["status"], "FAIL")
+
     def setUp(self):
         self.green = {
             "automatic_failures": [],

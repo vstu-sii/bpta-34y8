@@ -158,6 +158,7 @@ def summarize(rows, observed):
 
 def rubric(rows, observed):
     reviews = json.loads((HERE / "reviews.json").read_text(encoding="utf8"))
+    variants = json.loads((HERE / "reviews-lab4.json").read_text(encoding="utf8"))
     preds = []
     pending = []
     for row, p in zip(rows, observed, strict=True):
@@ -175,7 +176,10 @@ def rubric(rows, observed):
             if row["task"] == "generate":
                 for card in result["cards"]:
                     review = reviews.get(key, {})
-                    if review.get("sha256") != fingerprint(card):
+                    digest = fingerprint(card)
+                    if review.get("sha256") != digest:
+                        review = variants.get(key, {})
+                    if review.get("sha256") != digest:
                         pending.append(key)
                     pred["reviews"].append(review)
     if pending:

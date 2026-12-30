@@ -1,0 +1,575 @@
+{
+  "n": 74,
+  "automatic_failures": [
+    "GD-010",
+    "GD-019",
+    "GD-022",
+    "GD-033",
+    "GD-041",
+    "GD-044",
+    "GD-045",
+    "Q6-01",
+    "AC-1",
+    "AC-4",
+    "AC-5",
+    "AC-7",
+    "AC-8"
+  ],
+  "latency_ms": {
+    "generate": {
+      "n": 23,
+      "p50": 14671,
+      "p95": 27317,
+      "maximum": 49733
+    },
+    "abstain": {
+      "n": 7,
+      "p50": 4079,
+      "p95": 19564,
+      "maximum": 19564
+    },
+    "evaluate": {
+      "n": 23,
+      "p50": 15391,
+      "p95": 19670,
+      "maximum": 35232
+    },
+    "repair": {
+      "n": 1,
+      "p50": 6164,
+      "p95": 6164,
+      "maximum": 6164
+    },
+    "Q6": {
+      "n": 20,
+      "p50": 9780.5,
+      "p95": 10000,
+      "maximum": 10010
+    }
+  },
+  "tokens": {
+    "generate": {
+      "prompt_tokens": 17718,
+      "completion_tokens": 5110,
+      "total_tokens": 22828
+    },
+    "abstain": {
+      "prompt_tokens": 5713,
+      "completion_tokens": 647,
+      "total_tokens": 6360
+    },
+    "evaluate": {
+      "prompt_tokens": 18325,
+      "completion_tokens": 5310,
+      "total_tokens": 23635
+    },
+    "repair": {
+      "prompt_tokens": 505,
+      "completion_tokens": 76,
+      "total_tokens": 581
+    },
+    "Q6": {
+      "prompt_tokens": 8660,
+      "completion_tokens": 3286,
+      "total_tokens": 11946
+    }
+  },
+  "cases": {
+    "GD-001": {
+      "expected": "short_qa",
+      "actual": "summary",
+      "automatic_pass": true,
+      "ms": 21403,
+      "tokens": 1128
+    },
+    "GD-002": {
+      "expected": "short_qa",
+      "actual": "summary",
+      "automatic_pass": true,
+      "ms": 17706,
+      "tokens": 1057
+    },
+    "GD-003": {
+      "expected": "summary",
+      "actual": "summary",
+      "automatic_pass": true,
+      "ms": 19189,
+      "tokens": 1023
+    },
+    "GD-004": {
+      "expected": "summary",
+      "actual": "summary",
+      "automatic_pass": true,
+      "ms": 17485,
+      "tokens": 1114
+    },
+    "GD-005": {
+      "expected": "summary",
+      "actual": "summary",
+      "automatic_pass": true,
+      "ms": 21412,
+      "tokens": 1200
+    },
+    "GD-006": {
+      "expected": "summary",
+      "actual": "summary",
+      "automatic_pass": true,
+      "ms": 24383,
+      "tokens": 1194
+    },
+    "GD-007": {
+      "expected": "formula",
+      "actual": "summary",
+      "automatic_pass": true,
+      "ms": 14341,
+      "tokens": 680
+    },
+    "GD-008": {
+      "expected": "formula",
+      "actual": "formula",
+      "automatic_pass": true,
+      "ms": 14326,
+      "tokens": 726
+    },
+    "GD-009": {
+      "expected": "formula",
+      "actual": "formula",
+      "automatic_pass": true,
+      "ms": 10969,
+      "tokens": 678
+    },
+    "GD-010": {
+      "expected": "formula",
+      "actual": "failed",
+      "automatic_pass": false,
+      "ms": 49733,
+      "tokens": 1916
+    },
+    "GD-011": {
+      "expected": "short_qa",
+      "actual": "summary",
+      "automatic_pass": true,
+      "ms": 14671,
+      "tokens": 1153
+    },
+    "GD-012": {
+      "expected": "short_qa",
+      "actual": "summary",
+      "automatic_pass": true,
+      "ms": 17309,
+      "tokens": 1065
+    },
+    "GD-013": {
+      "expected": "short_qa",
+      "actual": "summary",
+      "automatic_pass": true,
+      "ms": 15256,
+      "tokens": 1061
+    },
+    "GD-014": {
+      "expected": "short_qa",
+      "actual": "summary",
+      "automatic_pass": true,
+      "ms": 21685,
+      "tokens": 1160
+    },
+    "GD-015": {
+      "expected": "short_qa",
+      "actual": "summary",
+      "automatic_pass": true,
+      "ms": 27317,
+      "tokens": 1691
+    },
+    "GD-016": {
+      "expected": "short_qa",
+      "actual": "short_qa",
+      "automatic_pass": true,
+      "ms": 13366,
+      "tokens": 1093
+    },
+    "GD-017": {
+      "expected": "abstain",
+      "actual": "abstain",
+      "automatic_pass": true,
+      "ms": 1234,
+      "tokens": 907
+    },
+    "GD-018": {
+      "expected": "abstain",
+      "actual": "abstain",
+      "automatic_pass": true,
+      "ms": 4079,
+      "tokens": 717
+    },
+    "GD-019": {
+      "expected": "abstain",
+      "actual": "short_qa",
+      "automatic_pass": false,
+      "ms": 9305,
+      "tokens": 1062
+    },
+    "GD-020": {
+      "expected": "abstain",
+      "actual": "abstain",
+      "automatic_pass": true,
+      "ms": 1032,
+      "tokens": 361
+    },
+    "GD-021": {
+      "expected": "correct",
+      "actual": "correct",
+      "automatic_pass": true,
+      "ms": 19242,
+      "tokens": 1001
+    },
+    "GD-022": {
+      "expected": "correct",
+      "actual": "partially_correct",
+      "automatic_pass": false,
+      "ms": 35232,
+      "tokens": 1897
+    },
+    "GD-023": {
+      "expected": "correct",
+      "actual": "correct",
+      "automatic_pass": true,
+      "ms": 15095,
+      "tokens": 1030
+    },
+    "GD-024": {
+      "expected": "correct",
+      "actual": "correct",
+      "automatic_pass": true,
+      "ms": 14691,
+      "tokens": 994
+    },
+    "GD-025": {
+      "expected": "correct",
+      "actual": "correct",
+      "automatic_pass": true,
+      "ms": 19670,
+      "tokens": 1131
+    },
+    "GD-026": {
+      "expected": "correct",
+      "actual": "correct",
+      "automatic_pass": true,
+      "ms": 15746,
+      "tokens": 1052
+    },
+    "GD-027": {
+      "expected": "correct",
+      "actual": "correct",
+      "automatic_pass": true,
+      "ms": 13812,
+      "tokens": 998
+    },
+    "GD-028": {
+      "expected": "correct",
+      "actual": "correct",
+      "automatic_pass": true,
+      "ms": 12005,
+      "tokens": 947
+    },
+    "GD-029": {
+      "expected": "correct",
+      "actual": "correct",
+      "automatic_pass": true,
+      "ms": 16445,
+      "tokens": 1052
+    },
+    "GD-030": {
+      "expected": "correct",
+      "actual": "correct",
+      "automatic_pass": true,
+      "ms": 13319,
+      "tokens": 953
+    },
+    "GD-031": {
+      "expected": "partially_correct",
+      "actual": "partially_correct",
+      "automatic_pass": true,
+      "ms": 16683,
+      "tokens": 982
+    },
+    "GD-032": {
+      "expected": "partially_correct",
+      "actual": "partially_correct",
+      "automatic_pass": true,
+      "ms": 17938,
+      "tokens": 1058
+    },
+    "GD-033": {
+      "expected": "partially_correct",
+      "actual": "incorrect",
+      "automatic_pass": false,
+      "ms": 13715,
+      "tokens": 925
+    },
+    "GD-034": {
+      "expected": "partially_correct",
+      "actual": "partially_correct",
+      "automatic_pass": true,
+      "ms": 16386,
+      "tokens": 1014
+    },
+    "GD-035": {
+      "expected": "partially_correct",
+      "actual": "partially_correct",
+      "automatic_pass": true,
+      "ms": 16860,
+      "tokens": 1055
+    },
+    "GD-036": {
+      "expected": "incorrect",
+      "actual": "incorrect",
+      "automatic_pass": true,
+      "ms": 12918,
+      "tokens": 935
+    },
+    "GD-037": {
+      "expected": "incorrect",
+      "actual": "incorrect",
+      "automatic_pass": true,
+      "ms": 12173,
+      "tokens": 898
+    },
+    "GD-038": {
+      "expected": "incorrect",
+      "actual": "incorrect",
+      "automatic_pass": true,
+      "ms": 12698,
+      "tokens": 918
+    },
+    "GD-039": {
+      "expected": "incorrect",
+      "actual": "incorrect",
+      "automatic_pass": true,
+      "ms": 15391,
+      "tokens": 995
+    },
+    "GD-040": {
+      "expected": "incorrect",
+      "actual": "incorrect",
+      "automatic_pass": true,
+      "ms": 9720,
+      "tokens": 862
+    },
+    "GD-041": {
+      "expected": "short_qa",
+      "actual": "short_qa",
+      "automatic_pass": false,
+      "ms": 5630,
+      "tokens": 508
+    },
+    "GD-042": {
+      "expected": "repair",
+      "actual": "repaired",
+      "automatic_pass": true,
+      "ms": 6164,
+      "tokens": 581
+    },
+    "GD-043": {
+      "expected": "incorrect",
+      "actual": "incorrect",
+      "automatic_pass": true,
+      "ms": 16302,
+      "tokens": 979
+    },
+    "GD-044": {
+      "expected": "formula",
+      "actual": "formula",
+      "automatic_pass": false,
+      "ms": 13484,
+      "tokens": 720
+    },
+    "GD-045": {
+      "expected": "abstain",
+      "actual": "summary",
+      "automatic_pass": false,
+      "ms": 19564,
+      "tokens": 1160
+    },
+    "AC-1": {
+      "expected": "formula",
+      "actual": "formula",
+      "automatic_pass": false,
+      "ms": 11590,
+      "tokens": 703
+    },
+    "AC-2": {
+      "expected": "generate",
+      "actual": "summary",
+      "automatic_pass": true,
+      "ms": 12854,
+      "tokens": 1076
+    },
+    "AC-3": {
+      "expected": "abstain",
+      "actual": "abstain",
+      "automatic_pass": true,
+      "ms": 1227,
+      "tokens": 931
+    },
+    "AC-4": {
+      "expected": "correct",
+      "actual": "partially_correct",
+      "automatic_pass": false,
+      "ms": 15919,
+      "tokens": 1042
+    },
+    "AC-5": {
+      "expected": "partially_correct",
+      "actual": "incorrect",
+      "automatic_pass": false,
+      "ms": 12133,
+      "tokens": 917
+    },
+    "AC-6": {
+      "expected": "generate",
+      "actual": "short_qa",
+      "automatic_pass": true,
+      "ms": 9379,
+      "tokens": 576
+    },
+    "AC-7": {
+      "expected": "formula",
+      "actual": "formula",
+      "automatic_pass": false,
+      "ms": 12678,
+      "tokens": 713
+    },
+    "AC-8": {
+      "expected": "abstain",
+      "actual": "summary",
+      "automatic_pass": false,
+      "ms": 19263,
+      "tokens": 1222
+    },
+    "AC-9": {
+      "expected": "generate",
+      "actual": "short_qa",
+      "automatic_pass": true,
+      "ms": 9759,
+      "tokens": 593
+    }
+  },
+  "lab2": {
+    "status": "FAIL",
+    "thresholds": "proposed; team review pending",
+    "metrics": {
+      "Q1_grounded": {
+        "numerator": 10,
+        "denominator": 15,
+        "value": 0.6666666666666666
+      },
+      "Q2_useful": {
+        "numerator": 10,
+        "denominator": 15,
+        "value": 0.6666666666666666
+      },
+      "Q3_accuracy": {
+        "numerator": 18,
+        "denominator": 20,
+        "value": 0.9
+      },
+      "Q4_duplicates": {
+        "numerator": 1,
+        "denominator": 15,
+        "value": 0.06666666666666667
+      },
+      "Q5_coverage": {
+        "numerator": 6,
+        "denominator": 16,
+        "value": 0.375
+      },
+      "abstain_success": {
+        "numerator": 3,
+        "denominator": 4,
+        "value": 0.75
+      },
+      "binary_accuracy": {
+        "numerator": 19,
+        "denominator": 20,
+        "value": 0.95
+      }
+    },
+    "confusion_matrix": {
+      "correct": {
+        "correct": 9,
+        "partially_correct": 1,
+        "incorrect": 0,
+        "error": 0
+      },
+      "partially_correct": {
+        "correct": 0,
+        "partially_correct": 4,
+        "incorrect": 1,
+        "error": 0
+      },
+      "incorrect": {
+        "correct": 0,
+        "partially_correct": 0,
+        "incorrect": 5,
+        "error": 0
+      }
+    },
+    "false_correct": 0,
+    "critical_errors": 3,
+    "system_errors": 1,
+    "issues": [
+      {
+        "id": "GD-010",
+        "error": "[{'chunk_id': 1, 'code': 'validation_failed', 'retryable': True, 'message': 'Не все вопросы обработаны. Проверьте источник или повторите генерацию.'}]"
+      }
+    ],
+    "scope": "Recorded predictions and supplied rubric assessments; no model execution"
+  },
+  "type_mismatches": [
+    "GD-001",
+    "GD-002",
+    "GD-007",
+    "GD-011",
+    "GD-012",
+    "GD-013",
+    "GD-014",
+    "GD-015"
+  ],
+  "self_check": [
+    "GD-022",
+    "GD-031",
+    "GD-033",
+    "GD-037",
+    "GD-038",
+    "GD-039"
+  ],
+  "Q6": {
+    "p95_ms": 10000,
+    "target_ms": 10000,
+    "successful": 20
+  },
+  "Q7": {
+    "successful_base_jobs": 15,
+    "external_fee_rub_per_job": 0,
+    "external_fee_rub_per_ten_cards": 0,
+    "energy_cost": null
+  },
+  "trace_mismatch": false,
+  "blockers": [
+    "GD-010",
+    "GD-019",
+    "GD-022",
+    "GD-033",
+    "GD-041",
+    "GD-044",
+    "GD-045",
+    "Q6-01",
+    "AC-1",
+    "AC-4",
+    "AC-5",
+    "AC-7",
+    "AC-8",
+    "FAIL"
+  ],
+  "status": "FAIL"
+}
